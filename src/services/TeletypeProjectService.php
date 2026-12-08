@@ -10,6 +10,9 @@ use Metaseller\TeletypeApp\exceptions\TeletypeForbiddenException;
 use Metaseller\TeletypeApp\exceptions\TeletypeLibraryException;
 use Metaseller\TeletypeApp\models\TeletypeOperator;
 use Metaseller\TeletypeApp\models\TeletypeProject;
+use Metaseller\TeletypeApp\models\TeletypeProjectApiStatus;
+use Metaseller\TeletypeApp\models\TeletypeProjectBalance;
+use Metaseller\TeletypeApp\models\TeletypeProjectTariff;
 
 /**
  * Модель сервиса работы с проектами Teletype App API
@@ -63,5 +66,69 @@ class TeletypeProjectService extends TeletypeBaseService
         $this->operators = TeletypeOperator::instantiateArrayOfModels($this->getTeletypeServices(), $operators_data);
 
         return $this->operators;
+    }
+
+    /**
+     * Получение баланса проекта
+     *
+     * @return TeletypeProjectBalance Данные проекта
+     *
+     * @throws TeletypeBadRequestExceptionWithContext
+     * @throws TeletypeForbiddenException
+     */
+    public function getBalance(): TeletypeProjectBalance
+    {
+        $data = $this->request('project/balance', [], 'GET');
+
+        return TeletypeProjectBalance::instantiateModel($this->getTeletypeServices(), $data);
+    }
+
+    /**
+     * Получение состояния Public API
+     *
+     * @return TeletypeProjectApiStatus Данные проекта
+     *
+     * @throws TeletypeBadRequestExceptionWithContext
+     * @throws TeletypeForbiddenException
+     */
+    public function getApiStatus(): TeletypeProjectApiStatus
+    {
+        $data = $this->request('project/api-status', [], 'GET');
+
+        return TeletypeProjectApiStatus::instantiateModel($this->getTeletypeServices(), $data);
+    }
+
+    /**
+     * Получение тарифа и оплаченных опций
+     *
+     * @return TeletypeProjectTariff Данные проекта
+     *
+     * @throws TeletypeBadRequestExceptionWithContext
+     * @throws TeletypeForbiddenException
+     */
+    public function getTariff(): TeletypeProjectTariff
+    {
+        $data = $this->request('project/tariff', [], 'GET');
+
+        return TeletypeProjectTariff::instantiateModel($this->getTeletypeServices(), $data);
+    }
+
+    /**
+     * Обновление URL и подписок вебхуков; пустые значения отключают доставку
+     *
+     * @param string $api_webhook URL получателя или пустая строка для отключения
+     * @param list<string> $active_webhooks Имена событий; пустой список снимает все подписки
+     *
+     * @return bool Признак сохранения
+     *
+     * @throws TeletypeBadRequestExceptionWithContext
+     * @throws TeletypeForbiddenException
+     */
+    public function updatePublicApi(string $api_webhook, array $active_webhooks = []): bool
+    {
+        return $this->request('project/update-public-api', [
+            'api_webhook' => $api_webhook,
+            'active_webhooks' => $active_webhooks ?: '',
+        ]);
     }
 }

@@ -4,12 +4,34 @@ declare(strict_types=1);
 
 namespace Metaseller\TeletypeApp;
 
+use Metaseller\TeletypeApp\services\TeletypeAppealCategoryService;
+use Metaseller\TeletypeApp\services\TeletypeChannelService;
+use Metaseller\TeletypeApp\services\TeletypeClientService;
+use Metaseller\TeletypeApp\services\TeletypeDialogService;
+use Metaseller\TeletypeApp\services\TeletypeGroupService;
+use Metaseller\TeletypeApp\services\TeletypeJoinposterService;
+use Metaseller\TeletypeApp\services\TeletypeMessageService;
+use Metaseller\TeletypeApp\services\TeletypeMoiSkladService;
 use Metaseller\TeletypeApp\services\TeletypeProjectService;
+use Metaseller\TeletypeApp\services\TeletypeSessionService;
+use Metaseller\TeletypeApp\services\TeletypeTagService;
+use Metaseller\TeletypeApp\services\TeletypeTemplateMessageService;
 use Metaseller\TeletypeApp\traits\ServiceTrait;
 
 /**
  * Фабрика доступа к сервисам Teletype App API
  *
+ * @property-read TeletypeChannelService $channelService Сервис каналов
+ * @property-read TeletypeGroupService $groupService Сервис групп
+ * @property-read TeletypeClientService $clientService Сервис Client
+ * @property-read TeletypeDialogService $dialogService Сервис Dialog
+ * @property-read TeletypeSessionService $sessionService Сервис Session
+ * @property-read TeletypeMessageService $messageService Сервис Message
+ * @property-read TeletypeTemplateMessageService $templateMessageService Сервис TemplateMessage
+ * @property-read TeletypeTagService $tagService Сервис Tag
+ * @property-read TeletypeAppealCategoryService $appealCategoryService Сервис AppealCategory
+ * @property-read TeletypeJoinposterService $joinposterService Сервис Joinposter
+ * @property-read TeletypeMoiSkladService $moiSkladService Сервис MoiSklad
  * @property-read TeletypeProjectService $projectService Сервис для работы с проектами
  *
  * @package Metaseller\TeletypeApp
@@ -27,6 +49,61 @@ class TeletypeServices
      * @var TeletypeProjectService|null Сервис для работы с проектами
      */
     protected ?TeletypeProjectService $projectService = null;
+
+    /**
+     * @var TeletypeChannelService|null Сервис каналов
+     */
+    protected ?TeletypeChannelService $channelService = null;
+
+    /**
+     * @var TeletypeGroupService|null Сервис групп
+     */
+    protected ?TeletypeGroupService $groupService = null;
+
+    /**
+     * @var TeletypeClientService|null Сервис Client
+     */
+    protected ?TeletypeClientService $clientService = null;
+
+    /**
+     * @var TeletypeDialogService|null Сервис Dialog
+     */
+    protected ?TeletypeDialogService $dialogService = null;
+
+    /**
+     * @var TeletypeSessionService|null Сервис Session
+     */
+    protected ?TeletypeSessionService $sessionService = null;
+
+    /**
+     * @var TeletypeMessageService|null Сервис Message
+     */
+    protected ?TeletypeMessageService $messageService = null;
+
+    /**
+     * @var TeletypeTemplateMessageService|null Сервис TemplateMessage
+     */
+    protected ?TeletypeTemplateMessageService $templateMessageService = null;
+
+    /**
+     * @var TeletypeTagService|null Сервис Tag
+     */
+    protected ?TeletypeTagService $tagService = null;
+
+    /**
+     * @var TeletypeAppealCategoryService|null Сервис AppealCategory
+     */
+    protected ?TeletypeAppealCategoryService $appealCategoryService = null;
+
+    /**
+     * @var TeletypeJoinposterService|null Сервис Joinposter
+     */
+    protected ?TeletypeJoinposterService $joinposterService = null;
+
+    /**
+     * @var TeletypeMoiSkladService|null Сервис MoiSklad
+     */
+    protected ?TeletypeMoiSkladService $moiSkladService = null;
 
     /**
      * Конструктор класса
@@ -121,6 +198,116 @@ class TeletypeServices
     }
 
     /**
+     * Получение сервиса каналов проекта
+     *
+     * @return TeletypeChannelService Сервис текущей фабрики
+     */
+    public function getChannelService(): TeletypeChannelService
+    {
+        return $this->channelService ??= TeletypeChannelService::create($this);
+    }
+
+    /**
+     * Получение сервиса групп проекта
+     *
+     * @return TeletypeGroupService Сервис текущей фабрики
+     */
+    public function getGroupService(): TeletypeGroupService
+    {
+        return $this->groupService ??= TeletypeGroupService::create($this);
+    }
+
+    /**
+     * Получение сервиса Client
+     *
+     * @return TeletypeClientService Сервис текущей фабрики
+     */
+    public function getClientService(): TeletypeClientService
+    {
+        return $this->clientService ??= TeletypeClientService::create($this);
+    }
+
+    /**
+     * Получение сервиса Dialog
+     *
+     * @return TeletypeDialogService Сервис текущей фабрики
+     */
+    public function getDialogService(): TeletypeDialogService
+    {
+        return $this->dialogService ??= TeletypeDialogService::create($this);
+    }
+
+    /**
+     * Получение сервиса Session
+     *
+     * @return TeletypeSessionService Сервис текущей фабрики
+     */
+    public function getSessionService(): TeletypeSessionService
+    {
+        return $this->sessionService ??= TeletypeSessionService::create($this);
+    }
+
+    /**
+     * Получение сервиса Message
+     *
+     * @return TeletypeMessageService Сервис текущей фабрики
+     */
+    public function getMessageService(): TeletypeMessageService
+    {
+        return $this->messageService ??= TeletypeMessageService::create($this);
+    }
+
+    /**
+     * Получение сервиса TemplateMessage
+     *
+     * @return TeletypeTemplateMessageService Сервис текущей фабрики
+     */
+    public function getTemplateMessageService(): TeletypeTemplateMessageService
+    {
+        return $this->templateMessageService ??= TeletypeTemplateMessageService::create($this);
+    }
+
+    /**
+     * Получение сервиса Tag
+     *
+     * @return TeletypeTagService Сервис текущей фабрики
+     */
+    public function getTagService(): TeletypeTagService
+    {
+        return $this->tagService ??= TeletypeTagService::create($this);
+    }
+
+    /**
+     * Получение сервиса AppealCategory
+     *
+     * @return TeletypeAppealCategoryService Сервис текущей фабрики
+     */
+    public function getAppealCategoryService(): TeletypeAppealCategoryService
+    {
+        return $this->appealCategoryService ??= TeletypeAppealCategoryService::create($this);
+    }
+
+    /**
+     * Получение сервиса Joinposter
+     *
+     * @return TeletypeJoinposterService Сервис текущей фабрики
+     */
+    public function getJoinposterService(): TeletypeJoinposterService
+    {
+        return $this->joinposterService ??= TeletypeJoinposterService::create($this);
+    }
+
+    /**
+     * Получение сервиса MoiSklad
+     *
+     * @return TeletypeMoiSkladService Сервис текущей фабрики
+     */
+    public function getMoiSkladService(): TeletypeMoiSkladService
+    {
+        return $this->moiSkladService ??= TeletypeMoiSkladService::create($this);
+    }
+
+    /**
      * Метод создания экземпляра Фабрики сервисов
      *
      * @param string $api_token Токен доступа к Teletype App API
@@ -141,5 +328,16 @@ class TeletypeServices
     protected function resetServices(): void
     {
         $this->projectService = null;
+        $this->moiSkladService = null;
+        $this->joinposterService = null;
+        $this->appealCategoryService = null;
+        $this->tagService = null;
+        $this->templateMessageService = null;
+        $this->messageService = null;
+        $this->sessionService = null;
+        $this->dialogService = null;
+        $this->clientService = null;
+        $this->groupService = null;
+        $this->channelService = null;
     }
 }

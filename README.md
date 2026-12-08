@@ -4,7 +4,7 @@ PHP SDK for Teletype App API
 https://teletype.app/ является популярным удобным агрегатором чатов и сообщений из мессенджеров и социальных сетей для бизнеса.
 
 ВАЖНО: Данная библиотека является пока еще НЕ ЯВЛЯЕТСЯ полноценным SDK для работы с Teletype App API через PHP. 
-Она находится в ранней стадии разработки. В данный момент в библиотеке пробно реализованы вызовы двух методов. 
+Она находится в ранней стадии разработки. В библиотеке реализованы все 57 разрешённых операций GET/POST модуля Public API: проекты, каналы, группы, клиенты, диалоги, сообщения, шаблоны и интеграции.
 В настоящее время ведется работа по добавлению всех доступных методов API 
 
 Документация по API Teletype App в формате Swagger 3.0 для разработчиков доступна по ссылке: https://teletype.app/help/api/
@@ -155,3 +155,91 @@ php -d zend.assertions=1 -d assert.exception=1 tests/compatibility/runtime.php
 ```
 
 В SDK используются типизированные константы PHP 8.3, типизированные свойства и явные nullable-параметры. Для наследников: защищённые свойства приведены к camelCase без `_`, fluent-методы и фабрики возвращают `static`, магический `__set` возвращает `void`. Переопределения в пользовательских подклассах нужно согласовать с новыми сигнатурами.
+
+# Настройка проекта
+
+Доступны все 6 операций проекта, 8 операций групп и 4 операции каналов (включая создание диалога и отправку шаблона WhatsApp Edna). Новые операции используют те же настройки соединения и исключения SDK.
+
+```php
+$balance = $teletype_app->projectService->getBalance();
+$tariff = $teletype_app->projectService->getTariff();
+$api_status = $teletype_app->projectService->getApiStatus();
+
+$page = $teletype_app->channelService->getChannels([
+    'page' => 1,
+    'pageSize' => 20,
+    'onlyActive' => true,
+]);
+foreach ($page->items as $channel) {
+    // $channel->id, $channel->name, $channel->source
+}
+
+$groups = $teletype_app->groupService->getGroups();
+$group = $teletype_app->groupService->getGroup($group_id);
+$teletype_app->groupService->addMember($group_id, $operator_id);
+$teletype_app->groupService->removeMember($group_id, $operator_id);
+$teletype_app->groupService->addChannel($group_id, $channel_id);
+$teletype_app->groupService->removeChannel($group_id, $channel_id);
+$teletype_app->groupService->setSupervisor($group_id, $operator_id, true);
+$teletype_app->groupService->setChannelVisibility($group_id, $channel_id, false);
+
+$dialog = $teletype_app->channelService->createDialog($channel_id, ['clientPhone' => $client_phone]);
+$result = $teletype_app->channelService->sendMessage($channel_id, [
+    'clientPhone' => $client_phone,
+    'text' => 'Здравствуйте!',
+    'autoClose' => false,
+]);
+// $result->dialog->id, $result->messages
+$template_result = $teletype_app->channelService->sendWhatsappEdnaTemplate(
+    $channel_id, $dialog_id, $template_id, $template_params, $template_options
+);
+// $template_result->ids
+
+// Заменяет URL и весь список подписок; пустой список снимает все подписки.
+$teletype_app->projectService->updatePublicApi($webhook_url, ['new message', 'close dialog']);
+```
+
+Параметры клиента зависят от источника канала: `clientPhone`, `clientEmail`, `clientUsername`. В `sendMessage()` поддерживаются вложения `url` или `file` (`CURLFile`), `replied_message_id` и `autoClose`. Переменные и опции Edna передаются вложенными массивами. Списки групп не кэшируются; `getChannels()` возвращает одну страницу с метаданными. Изменения состава и прав групп зависят от тарифных ограничений сервера.
+
+# Остальные методы Public API
+
+Все вызовы ниже используют существующую фабрику `TeletypeServices`. Вебхуки — отдельная сущность и не входят в число 57 методов. При двух разрешённых глаголах доступны обе формы: deleteMessage/autoAssignOperator принимают request_type с POST по умолчанию или GET.
+
+| Сервис фабрики | Доступные методы |
+| --- | --- |
+| `clientService` | `getClients()`, `getClient()`, `updateClient()`, `getLastDialog()`, `addTag()`, `removeTag()`, `getCustomFields()`, `setCustomFields()`, `getNotes()`, `createNote()`, `deleteNote()` |
+| `dialogService` | `getDialogs()`, `getDialog()`, `getSessions()`, `getGroupClients()`, `closeDialog()`, `markSeen()`, `markAnswered()`, `markUnanswered()`, `setOperator()`, `setCategory()`, `autoAssignOperator()` |
+| `sessionService` | `getSession()` |
+| `messageService` | `getMessages()`, `sendMessage()`, `deleteMessage()`, `updateMessage()` |
+| `templateMessageService` | `getTemplates()`, `getDirectories()` |
+| `tagService` | `getTags()` |
+| `appealCategoryService` | `getCategories()` |
+| `joinposterService` | `getTemplates()`, `createTemplate()`, `updateTemplate()`, `deleteTemplate()` |
+| `moiSkladService` | `getTemplates()`, `createTemplate()`, `updateTemplate()`, `deleteTemplate()` |
+
+```php
+$clients_page = $teletype_app->clientService->getClients(['page' => 1, 'pageSize' => 20]);
+$client = $teletype_app->clientService->getClient($client_id);
+$values = $teletype_app->clientService->setCustomFields($client_id, ['loyal' => false]);
+$note = $teletype_app->clientService->createNote($client_id, 'Комментарий');
+
+$dialogs_page = $teletype_app->dialogService->getDialogs(['status' => 'all']);
+$last_session = $teletype_app->dialogService->getDialog($dialog_id);
+$sessions_page = $teletype_app->dialogService->getSessions($dialog_id, ['page' => 1]);
+$teletype_app->dialogService->setOperator($dialog_id, $operator_id);
+$teletype_app->dialogService->setCategory($dialog_id, $category_id);
+
+$messages_page = $teletype_app->messageService->getMessages(['dialogId' => $dialog_id]);
+$sent = $teletype_app->messageService->sendMessage($dialog_id, ['text' => 'Здравствуйте!']);
+// $sent->ids — идентификаторы созданных сообщений
+$templates = $teletype_app->templateMessageService->getTemplates();
+// $templates->directories[0]->templates — модели шаблонов; withoutDirectories — исходный массив
+```
+
+`getClients()` с фильтром clientId возвращает одного клиента вместо страницы. `getDialog()` возвращает последнюю сессию с sessionId; список getDialogs() содержит агрегаты с id. Страницы сохраняют currentPage/totalItems/totalPages/pageSize, а диалоги — также totalUnanswered. Вложенные payload, метаданные вложений и CRM-каналов сохраняются массивами. Новые сервисы не кэшируют изменяемые списки.
+
+Входы сохраняют серверные имена: tag_id для тегов клиента, operator_id для оператора диалога, category_appointed_id для категории. `updateClient()` принимает additional_payload как JSON-строку. CRM createTemplate/updateTemplate принимают body, target_channel, title, active и object/event (Joinposter) либо status (МойСклад). Удаление заметки и CRM-шаблона использует GET согласно серверным маршрутам и изменяет данные.
+
+# Самостоятельные запускаемые примеры
+
+В [examples/README.md](examples/README.md) перечислены 16 сценариев. Откройте нужный `exampleN.php`, замените токен и параметры в начале файла, затем запустите `php ./examples/exampleN.php`. Все вызовы и вывод результата находятся непосредственно в этом файле, по образцу `example1.php`.

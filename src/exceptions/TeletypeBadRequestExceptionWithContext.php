@@ -40,6 +40,11 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
     protected ?string $errorMessage = null;
 
     /**
+     * @var list<array<string, mixed>> Полная цепочка ошибок, возвращённая Public API
+     */
+    protected array $errors = [];
+
+    /**
      * @var string|null Тип ошибки запроса к API
      */
     protected ?string $errorType = null;
@@ -201,6 +206,30 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
     public function setErrorMessage(?string $error_message): static
     {
         $this->errorMessage = $error_message;
+
+        return $this;
+    }
+
+    /**
+     * Получение полной цепочки ошибок Public API в исходном порядке
+     *
+     * @return list<array<string, mixed>> Ошибки сервера
+     */
+    public function getErrors(): array
+    {
+        return $this->errors;
+    }
+
+    /**
+     * Установка полной цепочки ошибок Public API
+     *
+     * @param list<array<string, mixed>> $errors Ошибки сервера в исходном порядке
+     *
+     * @return $this Текущий экземпляр исключения
+     */
+    public function setErrors(array $errors): static
+    {
+        $this->errors = $errors;
 
         return $this;
     }
@@ -372,6 +401,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
             'error_message' => $this->getErrorMessage(),
             'error_code' => $this->getErrorCode(),
             'error_type' => $this->getErrorType(),
+            'errors' => $this->getErrors(),
         ]);
     }
 
@@ -399,6 +429,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *      'error_message' => (string),
      *      'error_code'    => (string),
      *      'error_type'    => (string),
+     *      'errors'        => (array),
      *  ]
      * </pre>
      *
@@ -449,6 +480,10 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
 
             if ($error_message = ($exception_context['error_message'] ?? null)) {
                 $exception->setErrorMessage($error_message);
+            }
+
+            if ($errors = ($exception_context['errors'] ?? null)) {
+                $exception->setErrors($errors);
             }
 
             if ($error_type = ($exception_context['error_type'] ?? null)) {

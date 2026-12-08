@@ -101,6 +101,7 @@ try {
     } catch (TeletypeBadRequestExceptionWithContext $exception) {
         assert($exception->getErrorCode() === '422', 'Числовой код старого API должен сохраняться как строка');
         assert($exception->getErrorMessage() === 'Fixture error');
+        assert($exception->getErrorText() === 'Fixture error');
         assert($exception->getResponseHttpStatusCode() === 200);
     }
 
@@ -138,6 +139,19 @@ try {
     $raw_error = $service->request('api-errors', [], 'GET', false);
     assert(json_decode($raw_error, true, 512, JSON_THROW_ON_ERROR)['errorsType'] === 'ForbiddenException');
 
+    foreach ([
+        'http-error' => ['status' => 503, 'text' => 'Bad instance http response status'],
+        'invalid-json' => ['status' => 200, 'text' => 'Bad instance response body. Invalid API response'],
+    ] as $method => $expected) {
+        try {
+            $service->request($method, [], 'GET');
+            throw new RuntimeException('Ожидалась ошибка HTTP или формата ответа');
+        } catch (TeletypeBadRequestExceptionWithContext $exception) {
+            assert($exception->getResponseHttpStatusCode() === $expected['status']);
+            assert($exception->getErrorText() === $expected['text']);
+        }
+    }
+
     $project->name = 'Новое имя';
     assert($project->asArray()['name'] === 'Новое имя');
 
@@ -168,6 +182,11 @@ try {
 
     $operator = TeletypeOperator::instantiateModel($sdk, ['id' => 'local-operator']);
     assert($operator instanceof TeletypeOperator && $operator->id === 'local-operator');
+    require __DIR__ . '/project-settings.php';
+    require __DIR__ . '/clients-and-dialogs.php';
+    require __DIR__ . '/messages-and-catalogs.php';
+    require __DIR__ . '/integration-templates.php';
+
     echo 'OK: SDK compatibility checks on PHP ' . PHP_VERSION . PHP_EOL;
 } finally {
     proc_terminate($process);

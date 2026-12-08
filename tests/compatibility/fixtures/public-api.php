@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 header('Content-Type: application/json');
 
+if (require __DIR__ . '/remaining-api.php') {
+    return;
+}
+
+if (require __DIR__ . '/project-settings.php') {
+    return;
+}
+
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $data = match ($path) {
     '/project/details' => [
@@ -44,6 +52,8 @@ if ($path === '/error') {
         ],
         'errorsType' => 'ForbiddenException',
     ], JSON_THROW_ON_ERROR);
+} elseif ($path === '/invalid-json') {
+    echo '{';
 } elseif ($path === '/http-error') {
     http_response_code(503);
     echo '{}';

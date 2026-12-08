@@ -90,8 +90,13 @@ abstract class TeletypeBaseService
             $request_header[] = 'X-App-Name: ' . $app_name;
         }
 
+        $request_post_fields = [];
+
         if ($type === 'POST') {
-            $request_header[] = 'Content-Type: multipart/form-data';
+            $request_post_fields = $this->preparePostFields($data);
+            $request_header[] = $request_post_fields
+                ? 'Content-Type: multipart/form-data'
+                : 'Content-Type: application/x-www-form-urlencoded';
         }
 
         $request_exception_base_error_message = 'Error on calling function "' . $method . '"';
@@ -108,7 +113,7 @@ abstract class TeletypeBaseService
 
             if ($type === 'POST') {
                 curl_setopt($ch, CURLOPT_POST, true);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $request_post_fields ?: '');
             }
 
             if ($request_header) {
@@ -127,37 +132,48 @@ abstract class TeletypeBaseService
             $response_content_to_log = mb_strlen($response_content) <= static::MAX_CONTENT_LENGTH_IN_EXCEPTION ? $response_content : mb_substr($response_content, 0, static::MAX_CONTENT_LENGTH_IN_EXCEPTION) . '...';
             $request_exception->setResponseContent($response_content_to_log);
 
+            $decoded_response = $response_decode ? json_decode($response_content, true) : null;
+
+            if (is_array($decoded_response) && array_key_exists('success', $decoded_response) && !(bool) $decoded_response['success']) {
+                $errors = $decoded_response['errors'] ?? [];
+                $errors = is_array($errors) ? array_values(array_filter($errors, 'is_array')) : [];
+                $legacy_error = $decoded_response['error'] ?? [];
+                $error = $errors ? $errors[array_key_last($errors)] : (is_array($legacy_error) ? $legacy_error : []);
+                $error_code = $error['code'] ?? null;
+                $error_message = $error['message'] ?? null;
+                $error_type = $decoded_response['errorsType'] ?? null;
+
+                $request_exception->setErrors($errors);
+                $request_exception->setErrorCode(is_scalar($error_code) ? (string) $error_code : null);
+                $request_exception->setErrorMessage(is_string($error_message) ? $error_message : null);
+                $request_exception->setErrorText($request_exception->getErrorMessage() ?? 'Teletype api call error');
+                $request_exception->setErrorType(is_string($error_type) ? $error_type : null);
+
+                throw $request_exception;
+            }
+
             if ($response_http_code !== 200) {
                 $request_exception->setErrorText('Bad instance http response status');
 
                 throw $request_exception;
-            } elseif ($response_decode) {
-                try {
-                    $response_content = json_decode($response_content, true);
-                } catch (Throwable $e) {
-                    $request_exception->setErrorText('Bad instance response body. Impossible to json_decode');
+            }
+
+            if ($response_decode) {
+                if (!is_array($decoded_response) || !array_key_exists('success', $decoded_response)) {
+                    $request_exception->setErrorText('Bad instance response body. Invalid API response');
 
                     throw $request_exception;
                 }
 
-                $success = (bool) $response_content['success'];
-
-                if ($success === false) {
-                    $request_exception->setErrorText($response_content['error']['message'] ?? 'Teletype api call error');
-                    $error_code = $response_content['error']['code'] ?? null;
-                    $request_exception->setErrorCode(isset($error_code) ? (string) $error_code : null);
-                    $request_exception->setErrorMessage($response_content['error']['message'] ?? null);
-
-                    throw $request_exception;
-                } else {
-                    $response_content = $response_content['data'] ?? [];
-                }
+                $response_content = $decoded_response['data'] ?? [];
             }
 
             return $response_content;
         } catch (Throwable $e) {
             if ($raise) {
-                $request_exception->setErrorText('Error connecting with Teletype App API');
+                if ($e !== $request_exception) {
+                    $request_exception->setErrorText('Error connecting with Teletype App API');
+                }
 
                 throw $request_exception;
             }
@@ -192,5 +208,30 @@ abstract class TeletypeBaseService
     public static function create(TeletypeServices $teletype_services_factory): static
     {
         return new static($teletype_services_factory);
+    }
+
+    /**
+     * Подготовка вложенных полей multipart с сохранением файлов и логических значений
+     *
+     * @param array<string, mixed> $data Поля запроса
+     * @param string $prefix Префикс вложенного поля
+     *
+     * @return array<string, mixed> Плоские поля с PHP-совместимыми именами
+     */
+    protected function preparePostFields(array $data, string $prefix = ''): array
+    {
+        $fields = [];
+
+        foreach ($data as $key => $value) {
+            $name = $prefix === '' ? (string) $key : $prefix . '[' . $key . ']';
+
+            if (is_array($value)) {
+                $fields = array_replace($fields, $this->preparePostFields($value, $name));
+            } else {
+                $fields[$name] = is_bool($value) ? (int) $value : $value;
+            }
+        }
+
+        return $fields;
     }
 }
