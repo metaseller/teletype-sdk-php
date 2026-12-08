@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Metaseller\TeletypeApp\services;
 
+use Metaseller\TeletypeApp\exceptions\TeletypeBadRequestBaseException;
 use Metaseller\TeletypeApp\exceptions\TeletypeBadRequestExceptionWithContext;
 use Metaseller\TeletypeApp\exceptions\TeletypeForbiddenException;
 use Metaseller\TeletypeApp\models\TeletypeMessagePage;
@@ -36,10 +37,13 @@ class TeletypeMessageService extends TeletypeBaseService
     /**
      * Отправка сообщения в диалог
      *
+     * Сервер может ответить успехом с пустым списком ids, если сообщение не удалось отправить:
+     * пустой список следует считать неудачной отправкой.
+     *
      * @param string $dialog_id Внешний идентификатор dialog_id
      * @param array<string, mixed> $params Поля text, replied_message_id, url либо file (CURLFile)
      *
-     * @return TeletypeMessageSendResult Результат операции
+     * @return TeletypeMessageSendResult Идентификаторы созданных сообщений
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
@@ -54,11 +58,14 @@ class TeletypeMessageService extends TeletypeBaseService
     /**
      * Удаление сообщения
      *
+     * Официальная документация описывает только POST; GET поддерживается сервером, но не документирован.
+     *
      * @param string $message_id Внешний идентификатор message_id
-     * @param string $request_type Допустимый глагол GET или POST
+     * @param string $request_type HTTP-метод: POST (документирован) или GET
      *
-     * @return bool Результат операции
+     * @return bool Признак успешного удаления
      *
+     * @throws TeletypeBadRequestBaseException Если передан недопустимый HTTP-метод
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
      */

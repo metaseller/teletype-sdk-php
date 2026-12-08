@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Metaseller\TeletypeApp\services;
 
+use Metaseller\TeletypeApp\exceptions\TeletypeBadRequestBaseException;
 use Metaseller\TeletypeApp\exceptions\TeletypeBadRequestExceptionWithContext;
 use Metaseller\TeletypeApp\exceptions\TeletypeForbiddenException;
 use Metaseller\TeletypeApp\models\TeletypeClient;
@@ -38,9 +39,12 @@ class TeletypeDialogService extends TeletypeBaseService
     /**
      * Получение последней сессии агрегированного диалога
      *
+     * Несмотря на имя, метод возвращает не агрегированный диалог, а его последнюю сессию (поле sessionId).
+     * Агрегированные диалоги с полем id возвращает {@link TeletypeDialogService::getDialogs()}.
+     *
      * @param string $dialog_id Внешний идентификатор dialog_id
      *
-     * @return TeletypeSession Результат операции
+     * @return TeletypeSession Последняя сессия диалога
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
@@ -105,9 +109,12 @@ class TeletypeDialogService extends TeletypeBaseService
     /**
      * Отметка сообщений прочитанными
      *
+     * Сообщения помечаются прочитанными в сессиях, у которых назначен оператор или которые уже закрыты.
+     *
      * @param string $dialog_id Внешний идентификатор dialog_id
      *
-     * @return bool Результат операции
+     * @return bool <code>false</code>, если у последней сессии нет оператора (её сообщения не отмечены);
+     * <code>true</code>, если оператор назначен или сессий нет. Это не признак ошибки запроса
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
@@ -182,11 +189,16 @@ class TeletypeDialogService extends TeletypeBaseService
     /**
      * Автоматическое назначение оператора
      *
+     * Ставит в очередь фоновый подбор оператора для последней сессии и останавливает её ботов.
+     * Официальная документация описывает только POST; GET поддерживается сервером, но не документирован.
+     *
      * @param string $dialog_id Внешний идентификатор dialog_id
-     * @param string $request_type Допустимый глагол GET или POST
+     * @param string $request_type HTTP-метод: POST (документирован) или GET
      *
-     * @return bool Результат операции
+     * @return bool <code>true</code> — задача поставлена в очередь, но назначение не гарантировано;
+     * <code>false</code> — сессии нет, оператор уже назначен или задачу не удалось поставить в очередь
      *
+     * @throws TeletypeBadRequestBaseException Если передан недопустимый HTTP-метод
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
      */

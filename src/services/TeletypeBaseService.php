@@ -27,7 +27,7 @@ abstract class TeletypeBaseService
     ];
 
     /**
-     * @var int Максимальная длина ответа, фиксируемая в логе
+     * @var int Максимальная длина тела ответа (в символах), сохраняемая в контексте исключения
      */
     protected const int MAX_CONTENT_LENGTH_IN_EXCEPTION = 2048;
 
@@ -232,7 +232,7 @@ abstract class TeletypeBaseService
      *
      * @param TeletypeServices $teletype_services_factory Фабрика доступа к сервисам Teletype App API
      *
-     * @return static Текущий экземпляр Фабрики клиентов
+     * @return static Новый экземпляр сервиса
      */
     public static function create(TeletypeServices $teletype_services_factory): static
     {

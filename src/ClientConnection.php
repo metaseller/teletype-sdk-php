@@ -12,7 +12,7 @@ namespace Metaseller\TeletypeApp;
 class ClientConnection
 {
     /**
-     * @var string X-App-Name запросов по-умолчанию
+     * @var string X-App-Name запросов по умолчанию
      *
      * Передается в header запросов необязательным параметром
      */
@@ -26,14 +26,14 @@ class ClientConnection
     public const string TELETYPE_APP_API_ENDPOINT = 'https://api.teletype.app/public/api/v1';
 
     /**
-     * @var int Таймаут соединения по умолчанию в секундах
+     * @var int Таймаут установки соединения по умолчанию в секундах
      *
      * CURLOPT_CONNECTTIMEOUT
      */
     public const int TELETYPE_APP_API_DEFAULT_CONNECT_TIMEOUT = 5;
 
     /**
-     * @var int Таймаут соединения по умолчанию в секундах
+     * @var int Общий таймаут выполнения запроса по умолчанию в секундах
      *
      * CURLOPT_TIMEOUT
      */

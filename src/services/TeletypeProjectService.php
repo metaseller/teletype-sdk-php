@@ -71,7 +71,7 @@ class TeletypeProjectService extends TeletypeBaseService
     /**
      * Получение баланса проекта
      *
-     * @return TeletypeProjectBalance Данные проекта
+     * @return TeletypeProjectBalance Баланс, дата оплаченности, остаток пробного периода и обещанный платёж
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
@@ -86,7 +86,7 @@ class TeletypeProjectService extends TeletypeBaseService
     /**
      * Получение состояния Public API
      *
-     * @return TeletypeProjectApiStatus Данные проекта
+     * @return TeletypeProjectApiStatus URL вебхуков, активные подписки и количество ошибок доставки
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
@@ -101,7 +101,7 @@ class TeletypeProjectService extends TeletypeBaseService
     /**
      * Получение тарифа и оплаченных опций
      *
-     * @return TeletypeProjectTariff Данные проекта
+     * @return TeletypeProjectTariff Тариф, тарифные опции, пакеты и параметры автоплатежа
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException

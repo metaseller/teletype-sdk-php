@@ -20,6 +20,9 @@ class TeletypeChannelService extends TeletypeBaseService
     /**
      * Получение страницы каналов проекта
      *
+     * По умолчанию сервер возвращает только активные каналы (onlyActive = 1). Кроме типов каналов,
+     * channelType принимает значение <code>phoneBased</code>: каналы WhatsApp и Telegram по номеру телефона.
+     *
      * @param array{page?: int, pageSize?: int, channelType?: string, onlyActive?: bool} $params Фильтры и пагинация; сервер ограничивает pageSize до 100
      *
      * @return TeletypeChannelPage Страница каналов
@@ -54,6 +57,9 @@ class TeletypeChannelService extends TeletypeBaseService
 
     /**
      * Создание или поиск диалога и отправка сообщения
+     *
+     * Сервер может ответить успехом с пустым списком messages, если сообщение не удалось отправить:
+     * пустой список следует считать неудачной отправкой.
      *
      * @param string $channel_id Внешний идентификатор канала
      * @param array{clientPhone?: string, clientEmail?: string, clientUsername?: string, text?: string, autoClose?: bool, replied_message_id?: string, url?: string, file?: CURLFile} $params Ключи клиента, текст или вложение и настройки отправки

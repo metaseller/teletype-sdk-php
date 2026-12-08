@@ -317,7 +317,7 @@ class TeletypeServices
      * сохраняется значение из соединения: для нового соединения это {@link ClientConnection::DEFAULT_APP_NAME}
      * @param ClientConnection|null $user_client_connection Экземпляр модели настроек соединения с API сервиса Teletype App
      *
-     * @return static Текущий экземпляр Фабрики клиентов
+     * @return static Новый экземпляр фабрики сервисов
      */
     public static function create(string $api_token, ?string $app_name = null, ?ClientConnection $user_client_connection = null): static
     {

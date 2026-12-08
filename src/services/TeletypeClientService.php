@@ -57,10 +57,17 @@ class TeletypeClientService extends TeletypeBaseService
     /**
      * Обновление данных клиента
      *
+     * Изменяются только переданные поля. Телефон нельзя менять для номерных каналов и при защите номера,
+     * email — для почтовых каналов. Значение <code>null</code> передаётся как пустая строка и очищает поле.
+     *
+     * <code>additional_payload</code> передаётся JSON-строкой и по умолчанию объединяется с текущими данными.
+     * <code>force_additional_payload</code> заменяет данные целиком, но сервер учитывает его только вместе
+     * с хотя бы одним из полей name, phone или email.
+     *
      * @param string $client_id Внешний идентификатор client_id
      * @param array<string, mixed> $attributes Поля name, phone, email, additional_payload (JSON-строка), force_additional_payload
      *
-     * @return TeletypeClient Результат операции
+     * @return TeletypeClient Полный профиль клиента после изменения
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
@@ -91,12 +98,12 @@ class TeletypeClientService extends TeletypeBaseService
     }
 
     /**
-     * Изменение тега клиента
+     * Добавление тега клиенту
      *
      * @param string $client_id Внешний идентификатор client_id
      * @param string $tag_id Внешний идентификатор tag_id
      *
-     * @return bool Результат операции
+     * @return bool Признак успешного добавления тега
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
@@ -107,12 +114,12 @@ class TeletypeClientService extends TeletypeBaseService
     }
 
     /**
-     * Изменение тега клиента
+     * Удаление тега у клиента
      *
      * @param string $client_id Внешний идентификатор client_id
      * @param string $tag_id Внешний идентификатор tag_id
      *
-     * @return bool Результат операции
+     * @return bool Признак успешного удаления тега
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
@@ -173,10 +180,13 @@ class TeletypeClientService extends TeletypeBaseService
     /**
      * Создание заметки клиента
      *
-     * @param string $client_id Внешний идентификатор client_id
-     * @param string $text Текст заметки
+     * Сервер возвращает только идентификатор созданной заметки: в модели заполнено лишь поле <code>id</code>,
+     * остальные поля равны <code>null</code>. Полные данные доступны через {@link TeletypeClientService::getNotes()}.
      *
-     * @return TeletypeNote Результат операции
+     * @param string $client_id Внешний идентификатор client_id
+     * @param string $text Текст заметки, обязательный и непустой
+     *
+     * @return TeletypeNote Модель заметки с заполненным id
      *
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
