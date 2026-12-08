@@ -1,77 +1,79 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Metaseller\TeletypeApp\models;
 
 /**
  * Модель данных оператора Teletype App
  *
- * @package Metaseller\TeletypeApp
+ * @property string|null $id Идентификатор оператора
+ * @property string|null $email Email оператора
+ * @property int|null $status Статус оператора
+ * @property string|null $name Имя оператора
+ * @property string|null $lastName Фамилия оператора
+ * @property string|null $timezone Временная зона оператора
+ * @property string|null $language Язык оператора
+ * @property list<string>|null $roles Массив ролей оператора
  *
- * @property string $id Идентификатор оператора
- * @property string $email Email оператора
- * @property int $status Статус оператора
- * @property string $name Имя оператора
- * @property string $lastName Фамилия оператора
- * @property string $timezone Временная зона оператора
- * @property string $language Язык оператора
- * @property string[] $roles Массив ролей оператора
+ * @package Metaseller\TeletypeApp
  */
 class TeletypeOperator extends TeletypeModel
 {
     /**
      * @var string Имя роли "Владелец проекта"
      */
-    public const ROLE_OWNER = 'owner';
+    public const string ROLE_OWNER = 'owner';
 
     /**
      * @var string Имя роли "Оператор"
      */
-    public const ROLE_OPERATOR = 'operator';
+    public const string ROLE_OPERATOR = 'operator';
 
     /**
      * @var string Имя роли "Администратор системы / Заместитель владельца проекта"
      */
-    public const ROLE_ADMIN = 'admin';
+    public const string ROLE_ADMIN = 'admin';
 
     /**
      * @var string Имя роли "Помощник владельца проекта"
      */
-    public const ROLE_HELPER = 'helper';
+    public const string ROLE_HELPER = 'helper';
 
     /**
      * @var int Статус оператора "Ожидает подтверждения"
      */
-    public const STATUS_WAIT_TO_CONFIRM = 10;
+    public const int STATUS_WAIT_TO_CONFIRM = 10;
 
     /**
      * @var int Статус оператора "В процессе заполнения профиля"
      */
-    public const STATUS_SETUP = 15;
+    public const int STATUS_SETUP = 15;
 
     /**
      * @var int Статус оператора "Доступен"
      */
-    public const STATUS_AVAILABLE = 20;
+    public const int STATUS_AVAILABLE = 20;
 
     /**
      * @var int Статус оператора "Занят"
      */
-    public const STATUS_BUSY = 30;
+    public const int STATUS_BUSY = 30;
 
     /**
      * @var int Статус оператора "Скрыт"
      */
-    public const STATUS_HIDDEN = 40;
+    public const int STATUS_HIDDEN = 40;
 
     /**
      * @var int Статус оператора "Удален из проекта"
      */
-    public const STATUS_LOCKED = 50;
+    public const int STATUS_LOCKED = 50;
 
     /**
      * @inheritDoc
      */
-    protected const API_ATTRIBUTES_MAPPING = [
+    protected const array API_ATTRIBUTES_MAPPING = [
         'id' => 'id',
         'email' => 'email',
         'status' => 'status',

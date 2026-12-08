@@ -18,7 +18,9 @@
     ],
     "minimum-stability": "dev",
     "require": {
-        "php": ">=7.3.0"
+        "php": "^8.3",
+        "ext-curl": "*",
+        "ext-mbstring": "*"
     },
     "autoload": {
         "psr-4": {

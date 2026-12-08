@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 use Metaseller\TeletypeApp\exceptions\TeletypeBadRequestExceptionWithContext;
 use Metaseller\TeletypeApp\TeletypeServices;
 use Metaseller\TeletypeApp\models\TeletypeOperator;
 
-require(__DIR__ . '/../vendor/autoload.php');
+require __DIR__ . '/../vendor/autoload.php';
 
 /**
  * Ваш токен доступа к API

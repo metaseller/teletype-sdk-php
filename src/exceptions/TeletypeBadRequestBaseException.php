@@ -1,8 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Metaseller\TeletypeApp\exceptions;
 
-use Exception;
+use Throwable;
 
 /**
  * Класс API-исключения, возникшего вследствие ошибки подготовки или выполнения запроса
@@ -14,8 +16,8 @@ class TeletypeBadRequestBaseException extends TeletypeBaseException
     /**
      * @inheritDoc
      */
-    public function __construct($message = null, $code = 400, Exception $previous = null)
+    public function __construct(?string $message = null, int $code = 400, ?Throwable $previous = null)
     {
-        parent::__construct($message, $code, $previous);
+        parent::__construct($message ?? '', $code, $previous);
     }
 }

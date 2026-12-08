@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Metaseller\TeletypeApp\models;
 
 use Metaseller\TeletypeApp\exceptions\TeletypeLibraryException;
@@ -15,19 +17,19 @@ use Metaseller\TeletypeApp\TeletypeServices;
 abstract class TeletypeModel
 {
     /**
-     * @var array Массив маппинга имен атрибутов класса и полей ответа API запроса к Teletype App
+     * @var array<string, string> Массив маппинга имен атрибутов класса и полей ответа API запроса к Teletype App
      */
-    protected const API_ATTRIBUTES_MAPPING = [];
+    protected const array API_ATTRIBUTES_MAPPING = [];
 
     /**
-     * @var TeletypeServices Родительская фабрика сервисов Teletype App
+     * @var TeletypeServices|null Родительская фабрика сервисов Teletype App
      */
-    protected $_teletype_services_factory;
+    protected ?TeletypeServices $teletypeServicesFactory = null;
 
     /**
-     * @var array Массив атрибутов, которые сохранены из ответа API запроса к Teletype App
+     * @var array<string, mixed> Массив атрибутов, которые сохранены из ответа API запроса к Teletype App
      */
-    protected $_api_response_attributes = [];
+    protected array $apiResponseAttributes = [];
 
     /**
      * Конструктор класса
@@ -36,15 +38,19 @@ abstract class TeletypeModel
      */
     public function __construct(TeletypeServices $teletype_services_factory)
     {
-        $this->_teletype_services_factory = $teletype_services_factory;
+        $this->teletypeServicesFactory = $teletype_services_factory;
     }
 
     /**
-     * Переопределение магического метода-геттера
+     * Чтение свойства через геттер или маппинг атрибутов
+     *
+     * @param string $name Имя свойства
+     *
+     * @return mixed Значение свойства
      *
      * @throws TeletypeLibraryException
      */
-    public function __get($name)
+    public function __get(string $name): mixed
     {
         $method_getter = 'get' . ucfirst($name);
 
@@ -54,7 +60,7 @@ abstract class TeletypeModel
 
         if (array_key_exists($name, static::API_ATTRIBUTES_MAPPING)) {
             if ($api_attribute_name = static::API_ATTRIBUTES_MAPPING[$name]) {
-                return $this->_api_response_attributes[$api_attribute_name] ?? null;
+                return $this->apiResponseAttributes[$api_attribute_name] ?? null;
             }
         }
 
@@ -62,23 +68,28 @@ abstract class TeletypeModel
     }
 
     /**
-     * Переопределение магического метода-ceттера
+     * Запись свойства через сеттер или маппинг атрибутов
+     *
+     * @param string $name Имя свойства
+     * @param mixed $value Новое значение свойства
      *
      * @throws TeletypeLibraryException
      */
-    public function __set($name, $value)
+    public function __set(string $name, mixed $value): void
     {
         $method_setter = 'set' . ucfirst($name);
 
         if (method_exists($this, $method_setter)) {
-            return $this->$method_setter($value);
+            $this->$method_setter($value);
+
+            return;
         }
 
         if (array_key_exists($name, static::API_ATTRIBUTES_MAPPING)) {
             if ($api_attribute_name = static::API_ATTRIBUTES_MAPPING[$name]) {
-                $this->_api_response_attributes[$api_attribute_name] = $value;
+                $this->apiResponseAttributes[$api_attribute_name] = $value;
 
-                return $value;
+                return;
             }
         }
 
@@ -88,14 +99,14 @@ abstract class TeletypeModel
     /**
      * Представление текущей модели данных в виде массива
      *
-     * @return array Ассоциативный массив с атрибутами текущей модели
+     * @return array<string, mixed> Ассоциативный массив с атрибутами текущей модели
      */
     public function asArray(): array
     {
         $data = [];
 
         foreach (static::API_ATTRIBUTES_MAPPING as $class_property_name => $api_attribute) {
-            $data[$class_property_name] = $this->_api_response_attributes[$api_attribute] ?? null;
+            $data[$class_property_name] = $this->apiResponseAttributes[$api_attribute] ?? null;
         }
 
         return $data;
@@ -104,11 +115,27 @@ abstract class TeletypeModel
     /**
      * Представление текущей модели данных в виде строки json
      *
-     * @return string Строка json, содержащая массив с атрибутами текущей модели
+     * @return string JSON атрибутов модели или пустая строка при ошибке кодирования
      */
     public function asJson(): string
     {
-        return json_encode($this->asArray());
+        return (string) json_encode($this->asArray());
+    }
+
+    /**
+     * Метод получения текущей фабрики доступа к сервисам Teletype App API
+     *
+     * @return TeletypeServices Фабрика доступа к сервисам Teletype App API
+     *
+     * @throws TeletypeLibraryException
+     */
+    public function getTeletypeServicesFactory(): TeletypeServices
+    {
+        if (!$this->teletypeServicesFactory) {
+            throw new TeletypeLibraryException('Teletype service is not configured');
+        }
+
+        return $this->teletypeServicesFactory;
     }
 
     /**
@@ -117,11 +144,11 @@ abstract class TeletypeModel
      * Метод использует настроенный маппинг параметров {@link static::API_ATTRIBUTES_MAPPING}
      *
      * @param TeletypeServices $teletype_services_factory Фабрика доступа к сервисам Teletype App API
-     * @param array $data Ассоциативный массив данных
+     * @param array<string, mixed> $data Ассоциативный массив данных
      *
      * @return static Созданный объект модели данных
      */
-    public static function instantiateModel(TeletypeServices $teletype_services_factory, array $data): self
+    public static function instantiateModel(TeletypeServices $teletype_services_factory, array $data): static
     {
         $model = new static($teletype_services_factory);
 
@@ -138,9 +165,9 @@ abstract class TeletypeModel
      * Метод использует настроенный маппинг параметров {@link static::API_ATTRIBUTES_MAPPING}
      *
      * @param TeletypeServices $teletype_services_factory Фабрика доступа к сервисам Teletype App API
-     * @param array $data Ассоциативный массив строк данных
+     * @param list<array<string, mixed>> $data Список строк данных
      *
-     * @return static[] Массив созданных объектов текущей модели данных
+     * @return list<static> Массив созданных объектов текущей модели данных
      */
     public static function instantiateArrayOfModels(TeletypeServices $teletype_services_factory, array $data): array
     {
@@ -153,19 +180,4 @@ abstract class TeletypeModel
         return $models;
     }
 
-    /**
-     * Метод получения текущей фабрики доступа к сервисам Teletype App API
-     *
-     * @return TeletypeServices Фабрика доступа к сервисам Teletype App API
-     *
-     * @throws TeletypeLibraryException
-     */
-    public function getTeletypeServicesFactory(): TeletypeServices
-    {
-        if (!$this->_teletype_services_factory) {
-            throw new TeletypeLibraryException('Teletype service is not configured');
-        }
-
-        return $this->_teletype_services_factory;
-    }
 }

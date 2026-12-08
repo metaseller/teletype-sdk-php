@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Metaseller\TeletypeApp\models;
 
 use Metaseller\TeletypeApp\exceptions\TeletypeBadRequestBaseException;
@@ -10,22 +12,22 @@ use Metaseller\TeletypeApp\exceptions\TeletypeLibraryException;
 /**
  * Модель данных проекта Teletype App
  *
- * @package Metaseller\TeletypeApp
- *
- * @property string $id Идентификатор проекта
- * @property string $name Имя проекта
- * @property string $domain Домен проекта
- * @property string $ownerId Идентификатор владельца проекта
+ * @property string|null $id Идентификатор проекта
+ * @property string|null $name Имя проекта
+ * @property string|null $domain Домен проекта
+ * @property string|null $ownerId Идентификатор владельца проекта
  * @property-read TeletypeOperator|null $owner Экземпляр модели владельца проекта
- * @property string $url URL проекта
- * @property array $createdAt Данные о дате/времени создания проекта
+ * @property string|null $url URL проекта
+ * @property array<string, mixed>|null $createdAt Данные о дате/времени создания проекта
+ *
+ * @package Metaseller\TeletypeApp
  */
 class TeletypeProject extends TeletypeModel
 {
     /**
      * @inheritDoc
      */
-    protected const API_ATTRIBUTES_MAPPING = [
+    protected const array API_ATTRIBUTES_MAPPING = [
         'id' => 'id',
         'name' => 'name',
         'domain' => 'domain',

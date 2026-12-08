@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Metaseller\TeletypeApp\exceptions;
 
-use Exception;
 use Throwable;
 
 /**
@@ -16,70 +17,70 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
     /**
      * @var string|null Полный URL HTTP запроса
      */
-    protected $_request_url;
+    protected ?string $requestUrl = null;
 
     /**
-     * @var mixed|null Массив полезной нагрузки HTTP запроса. Параметр должен допускать сериализацию в JSON
+     * @var mixed Массив полезной нагрузки HTTP запроса. Параметр должен допускать сериализацию в JSON
      */
-    protected $_request_payload;
+    protected mixed $requestPayload = null;
 
     /**
      * @var string|null Текст ошибки запроса к API
      */
-    protected $_error_text;
+    protected ?string $errorText = null;
 
     /**
      * @var string|null Код ошибки запроса к API
      */
-    protected $_error_code;
+    protected ?string $errorCode = null;
 
     /**
      * @var string|null Системное сообщение об ошибки запроса к API
      */
-    protected $_error_message;
+    protected ?string $errorMessage = null;
 
     /**
      * @var string|null Тип ошибки запроса к API
      */
-    protected $_error_type;
+    protected ?string $errorType = null;
 
     /**
      * @var float|null Время выполнения запроса в секундах
      */
-    protected $_response_time;
+    protected ?float $responseTime = null;
 
     /**
      * @var int|null Код ответа HTTP запроса к API
      */
-    protected $_response_http_status_code;
+    protected ?int $responseHttpStatusCode = null;
 
     /**
-     * @var string|null Контент ответа HTTP запроса к API
+     * @var string|array|null Контент ответа HTTP запроса к API
      */
-    protected $_response_content;
+    protected string|array|null $responseContent = null;
 
     /**
      * @var string|null Идентификатор API запроса
      */
-    protected $_request_id;
+    protected ?string $requestId = null;
 
     /**
      * @var string|null Версия API
      */
-    protected $_api_version;
+    protected ?string $apiVersion = null;
 
     /**
      * Конструктор класса
      *
      * @param string|null $message Текст, описывающий ошибку/событие. По умолчанию равно <code>null</code>
-     * @param int|null $code Код статуса ответа HTTP запроса. По умолчанию равно <code>400</code>
-     * @param Exception|null $previous Предыдущее исключение в цепочке исключений. По умолчанию равно <code>null</code>
-     * @param array $exception_context Дополнительная информация об исключении.
+     * @param int $code Код статуса ответа HTTP запроса. По умолчанию равно <code>400</code>
+     * @param Throwable|null $previous Предыдущее исключение в цепочке исключений. По умолчанию равно <code>null</code>
+     * @param array<string, mixed> $exception_context Дополнительная информация об исключении.
      * Формат {@link TeletypeBadRequestExceptionWithContext::additionExceptionContext()}
      */
-    public function __construct($message = null, $code = 400, Exception $previous = null, array $exception_context = [])
+    public function __construct(?string $message = null, int $code = 400, ?Throwable $previous = null, array $exception_context = [])
     {
-        parent::__construct($message, $code, $previous);
+        parent::__construct($message ?? '', $code, $previous);
 
         static::additionExceptionContext($this, $exception_context);
     }
@@ -91,7 +92,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      */
     public function getRequestUrl(): ?string
     {
-        return $this->_request_url;
+        return $this->requestUrl;
     }
 
     /**
@@ -101,9 +102,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setRequestUrl(?string $request_url): self
+    public function setRequestUrl(?string $request_url): static
     {
-        $this->_request_url = $request_url;
+        $this->requestUrl = $request_url;
 
         return $this;
     }
@@ -111,23 +112,23 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
     /**
      * Метод-геттер массива полезной нагрузки HTTP запроса
      *
-     * @return mixed|null Массив полезной нагрузки HTTP запроса, если указан
+     * @return mixed Массив полезной нагрузки HTTP запроса, если указан
      */
-    public function getRequestPayload()
+    public function getRequestPayload(): mixed
     {
-        return $this->_request_payload;
+        return $this->requestPayload;
     }
 
     /**
      * Метод-сеттер массива полезной нагрузки HTTP запроса
      *
-     * @param string|array|null $request_payload Массив полезной нагрузки HTTP запроса. Параметр должен допускать сериализацию в JSON. По умолчанию равно <code>null</code>
+     * @param mixed $request_payload Массив полезной нагрузки HTTP запроса. Параметр должен допускать сериализацию в JSON. По умолчанию равно <code>null</code>
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setRequestPayload($request_payload): self
+    public function setRequestPayload(mixed $request_payload): static
     {
-        $this->_request_payload = $request_payload;
+        $this->requestPayload = $request_payload;
 
         return $this;
     }
@@ -139,7 +140,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      */
     public function getErrorCode(): ?string
     {
-        return $this->_error_code;
+        return $this->errorCode;
     }
 
     /**
@@ -149,9 +150,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setErrorCode(?string $error_code): self
+    public function setErrorCode(?string $error_code): static
     {
-        $this->_error_code = $error_code;
+        $this->errorCode = $error_code;
 
         return $this;
     }
@@ -163,7 +164,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      */
     public function getErrorText(): ?string
     {
-        return $this->_error_text;
+        return $this->errorText;
     }
 
     /**
@@ -173,9 +174,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setErrorText(?string $error_text): self
+    public function setErrorText(?string $error_text): static
     {
-        $this->_error_text = $error_text;
+        $this->errorText = $error_text;
 
         return $this;
     }
@@ -187,7 +188,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      */
     public function getErrorMessage(): ?string
     {
-        return $this->_error_message;
+        return $this->errorMessage;
     }
 
     /**
@@ -197,9 +198,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setErrorMessage(?string $error_message): self
+    public function setErrorMessage(?string $error_message): static
     {
-        $this->_error_message = $error_message;
+        $this->errorMessage = $error_message;
 
         return $this;
     }
@@ -211,7 +212,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      */
     public function getErrorType(): ?string
     {
-        return $this->_error_type;
+        return $this->errorType;
     }
 
     /**
@@ -221,9 +222,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setApiVersion(?string $api_version): self
+    public function setApiVersion(?string $api_version): static
     {
-        $this->_api_version = $api_version;
+        $this->apiVersion = $api_version;
 
         return $this;
     }
@@ -231,11 +232,11 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
     /**
      * Метод-геттер версии API
      *
-     * @return string|null Тип ошибки запроса к API, если указан
+     * @return string|null Версия API, если указана
      */
     public function getApiVersion(): ?string
     {
-        return $this->_api_version;
+        return $this->apiVersion;
     }
 
     /**
@@ -245,9 +246,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setErrorType(?string $error_type): self
+    public function setErrorType(?string $error_type): static
     {
-        $this->_error_type = $error_type;
+        $this->errorType = $error_type;
 
         return $this;
     }
@@ -259,7 +260,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      */
     public function getResponseTime(): ?float
     {
-        return $this->_response_time;
+        return $this->responseTime;
     }
 
     /**
@@ -269,9 +270,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setResponseTime(?float $request_time): self
+    public function setResponseTime(?float $request_time): static
     {
-        $this->_response_time = $request_time;
+        $this->responseTime = $request_time;
 
         return $this;
     }
@@ -279,11 +280,11 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
     /**
      * Метод-геттер контента ответа HTTP запроса к API
      *
-     * @return string|null Контент ответа HTTP запроса к API, если указан
+     * @return string|array|null Контент ответа HTTP запроса к API, если указан
      */
-    public function getResponseContent(): ?string
+    public function getResponseContent(): string|array|null
     {
-        return $this->_response_content;
+        return $this->responseContent;
     }
 
     /**
@@ -293,9 +294,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setResponseContent($response_content): self
+    public function setResponseContent(string|array|null $response_content): static
     {
-        $this->_response_content = $response_content;
+        $this->responseContent = $response_content;
 
         return $this;
     }
@@ -307,7 +308,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      */
     public function getResponseHttpStatusCode(): ?int
     {
-        return $this->_response_http_status_code;
+        return $this->responseHttpStatusCode;
     }
 
     /**
@@ -317,9 +318,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setResponseHttpStatusCode(?int $response_http_status_code): self
+    public function setResponseHttpStatusCode(?int $response_http_status_code): static
     {
-        $this->_response_http_status_code = $response_http_status_code;
+        $this->responseHttpStatusCode = $response_http_status_code;
 
         return $this;
     }
@@ -331,7 +332,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      */
     public function getRequestId(): ?string
     {
-        return $this->_request_id;
+        return $this->requestId;
     }
 
     /**
@@ -341,9 +342,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *
      * @return $this Текущий экземпляр исключения
      */
-    public function setRequestId(?string $request_id): self
+    public function setRequestId(?string $request_id): static
     {
-        $this->_request_id = $request_id;
+        $this->requestId = $request_id;
 
         return $this;
     }
@@ -351,7 +352,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
     /**
      * Метод возвращает полный контекст ошибки в виде массива
      *
-     * @return array Контекст ошибки в виде массива. Формат ответа см {@link TeletypeBadRequestExceptionWithContext::additionExceptionContext()}
+     * @return array<string, mixed> Контекст ошибки в виде массива. Формат ответа см {@link TeletypeBadRequestExceptionWithContext::additionExceptionContext()}
      */
     public function getExceptionContext(): array
     {
@@ -380,7 +381,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      * Если метод получает на вход <code>null</code>, то он пропускает обработку
      *
      * @param Throwable|null $exception Исключение к обработке или <code>null</code>
-     * @param array $exception_context Массив данных для исключения, допустимые параметры:
+     * @param array<string, mixed> $exception_context Массив данных для исключения, допустимые параметры:
      * <pre>
      *  [
      *      'api_version'   => (string),
@@ -389,7 +390,7 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *      'request_url'       => (string),
      *      'request_payload'   => (array|string)
      *
-     *      'response_time'         => (int),
+     *      'response_time'         => (float),
      *      'response_content'      => (array|string),
      *
      *      'response_http_status'  => (int),
@@ -401,9 +402,9 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *  ]
      * </pre>
      *
-     * @return Throwable|null
+     * @return Throwable|null Исходное исключение с дополненным контекстом
      */
-    public static function additionExceptionContext(Throwable $exception = null, array $exception_context = []): ?Throwable
+    public static function additionExceptionContext(?Throwable $exception = null, array $exception_context = []): ?Throwable
     {
         if (!$exception_context) {
             return $exception;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Metaseller\TeletypeApp\services;
 
 use Metaseller\TeletypeApp\exceptions\TeletypeBadRequestBaseException;
@@ -17,9 +19,9 @@ use Throwable;
 abstract class TeletypeBaseService
 {
     /**
-     * @var string[] Массив допустимых типов API запросов
+     * @var list<string> Массив допустимых типов API запросов
      */
-    protected const ALLOWED_REQUEST_TYPES = [
+    protected const array ALLOWED_REQUEST_TYPES = [
         'POST',
         'GET',
     ];
@@ -27,12 +29,12 @@ abstract class TeletypeBaseService
     /**
      * @var int Максимальная длина ответа, фиксируемая в логе
      */
-    protected const MAX_CONTENT_LENGTH_IN_EXCEPTION = 2048;
+    protected const int MAX_CONTENT_LENGTH_IN_EXCEPTION = 2048;
 
     /**
-     * @var TeletypeServices Фабрика доступа к сервисам Teletype App API
+     * @var TeletypeServices|null Фабрика доступа к сервисам Teletype App API
      */
-    protected $_teletype_services_factory;
+    protected ?TeletypeServices $teletypeServicesFactory = null;
 
     /**
      * Конструктор класса
@@ -41,37 +43,25 @@ abstract class TeletypeBaseService
      */
     public function __construct(TeletypeServices $teletype_services_factory)
     {
-        $this->_teletype_services_factory = $teletype_services_factory;
-    }
-
-    /**
-     * Метод создания экземпляра сервиса
-     *
-     * @param TeletypeServices $teletype_services_factory Фабрика доступа к сервисам Teletype App API
-     *
-     * @return static Текущий экземпляр Фабрики клиентов
-     */
-    public static function create(TeletypeServices $teletype_services_factory): self
-    {
-        return new static($teletype_services_factory);
+        $this->teletypeServicesFactory = $teletype_services_factory;
     }
 
     /**
      * Метод для осуществления запросов к API Teletype App
      *
      * @param string $method Вызываемый метод API
-     * @param array $data Данные запроса. По умолчанию равно <code>[]</code>
+     * @param array<string, mixed> $data Данные запроса. По умолчанию равно <code>[]</code>
      * @param string $type Метод запроса. По умолчанию равно <code>POST</code>
      * @param bool $response_decode Признак необходимости декодировать ответ функцией json_decode. По умолчанию равно <code>true</code>
      * @param bool $raise Признак необходимости генерации исключения в случае возникновения ошибки. По умолчанию равно <code>true</code>
      *
-     * @return array|string|null Данные из ответа API
+     * @return mixed Данные из ответа API, сырой ответ или null при подавленной ошибке
      *
      * @throws TeletypeBadRequestBaseException
      * @throws TeletypeBadRequestExceptionWithContext
      * @throws TeletypeForbiddenException
      */
-    public function request(string $method, array $data = [], string $type = 'POST', bool $response_decode = true, bool $raise = true)
+    public function request(string $method, array $data = [], string $type = 'POST', bool $response_decode = true, bool $raise = true): mixed
     {
         $type = mb_strtoupper(trim($type));
 
@@ -79,7 +69,7 @@ abstract class TeletypeBaseService
             throw new TeletypeBadRequestBaseException('Unsupported request type ' . $type);
         }
 
-        $client_connection = $this->_teletype_services_factory->getClientConnection();
+        $client_connection = $this->teletypeServicesFactory->getClientConnection();
 
         if (!$api_token = $client_connection->getApiToken()) {
             throw new TeletypeForbiddenException('Please setup API token properly');
@@ -154,7 +144,8 @@ abstract class TeletypeBaseService
 
                 if ($success === false) {
                     $request_exception->setErrorText($response_content['error']['message'] ?? 'Teletype api call error');
-                    $request_exception->setErrorCode($response_content['error']['code'] ?? null);
+                    $error_code = $response_content['error']['code'] ?? null;
+                    $request_exception->setErrorCode(isset($error_code) ? (string) $error_code : null);
                     $request_exception->setErrorMessage($response_content['error']['message'] ?? null);
 
                     throw $request_exception;
@@ -184,10 +175,22 @@ abstract class TeletypeBaseService
      */
     public function getTeletypeServices(): TeletypeServices
     {
-        if (!$this->_teletype_services_factory) {
+        if (!$this->teletypeServicesFactory) {
             throw new TeletypeLibraryException('Teletype service is not configured');
         }
 
-        return $this->_teletype_services_factory;
+        return $this->teletypeServicesFactory;
+    }
+
+    /**
+     * Метод создания экземпляра сервиса
+     *
+     * @param TeletypeServices $teletype_services_factory Фабрика доступа к сервисам Teletype App API
+     *
+     * @return static Текущий экземпляр Фабрики клиентов
+     */
+    public static function create(TeletypeServices $teletype_services_factory): static
+    {
+        return new static($teletype_services_factory);
     }
 }

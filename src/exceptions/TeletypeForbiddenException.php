@@ -1,8 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Metaseller\TeletypeApp\exceptions;
 
-use Exception;
+use Throwable;
 
 /**
  * Класс API-исключения, возникшего вследствие ошибки доступа
@@ -14,8 +16,8 @@ class TeletypeForbiddenException extends TeletypeBaseException
     /**
      * @inheritDoc
      */
-    public function __construct($message = null, $code = 403, Exception $previous = null)
+    public function __construct(?string $message = null, int $code = 403, ?Throwable $previous = null)
     {
-        parent::__construct($message, $code, $previous);
+        parent::__construct($message ?? '', $code, $previous);
     }
 }
