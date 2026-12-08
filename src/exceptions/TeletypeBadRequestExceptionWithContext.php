@@ -75,6 +75,21 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
     protected ?string $apiVersion = null;
 
     /**
+     * @var int|null Лимит запросов за интервал из заголовка X-Rate-Limit-Limit
+     */
+    protected ?int $rateLimitLimit = null;
+
+    /**
+     * @var int|null Оставшееся количество запросов из заголовка X-Rate-Limit-Remaining
+     */
+    protected ?int $rateLimitRemaining = null;
+
+    /**
+     * @var int|null Примерное количество секунд до полного восстановления лимита из заголовка X-Rate-Limit-Reset
+     */
+    protected ?int $rateLimitReset = null;
+
+    /**
      * Конструктор класса
      *
      * @param string|null $message Текст, описывающий ошибку/событие. По умолчанию равно <code>null</code>
@@ -269,6 +284,93 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
     }
 
     /**
+     * Метод-геттер лимита запросов за интервал
+     *
+     * @return int|null Значение заголовка X-Rate-Limit-Limit, если сервер его вернул
+     */
+    public function getRateLimitLimit(): ?int
+    {
+        return $this->rateLimitLimit;
+    }
+
+    /**
+     * Метод-сеттер лимита запросов за интервал
+     *
+     * @param int|null $rate_limit_limit Значение заголовка X-Rate-Limit-Limit
+     *
+     * @return $this Текущий экземпляр исключения
+     */
+    public function setRateLimitLimit(?int $rate_limit_limit): static
+    {
+        $this->rateLimitLimit = $rate_limit_limit;
+
+        return $this;
+    }
+
+    /**
+     * Метод-геттер оставшегося количества запросов
+     *
+     * @return int|null Значение заголовка X-Rate-Limit-Remaining, если сервер его вернул
+     */
+    public function getRateLimitRemaining(): ?int
+    {
+        return $this->rateLimitRemaining;
+    }
+
+    /**
+     * Метод-сеттер оставшегося количества запросов
+     *
+     * @param int|null $rate_limit_remaining Значение заголовка X-Rate-Limit-Remaining
+     *
+     * @return $this Текущий экземпляр исключения
+     */
+    public function setRateLimitRemaining(?int $rate_limit_remaining): static
+    {
+        $this->rateLimitRemaining = $rate_limit_remaining;
+
+        return $this;
+    }
+
+    /**
+     * Метод-геттер времени до восстановления лимита
+     *
+     * @return int|null Значение заголовка X-Rate-Limit-Reset в секундах, если сервер его вернул
+     */
+    public function getRateLimitReset(): ?int
+    {
+        return $this->rateLimitReset;
+    }
+
+    /**
+     * Метод-сеттер времени до восстановления лимита
+     *
+     * @param int|null $rate_limit_reset Значение заголовка X-Rate-Limit-Reset в секундах
+     *
+     * @return $this Текущий экземпляр исключения
+     */
+    public function setRateLimitReset(?int $rate_limit_reset): static
+    {
+        $this->rateLimitReset = $rate_limit_reset;
+
+        return $this;
+    }
+
+    /**
+     * Признак того, что запрос отклонён из-за превышения лимита запросов
+     *
+     * Public API сообщает о превышении лимита ответом HTTP 200 с <code>errorsType: TooManyRequestsException</code>
+     * и кодом <code>429</code> в последней ошибке цепочки.
+     *
+     * @return bool Признак превышения лимита
+     */
+    public function isRateLimitExceeded(): bool
+    {
+        return $this->errorType === 'TooManyRequestsException'
+            || $this->errorCode === '429'
+            || $this->responseHttpStatusCode === 429;
+    }
+
+    /**
      * Метод-сеттер типа ошибки запроса к API
      *
      * @param string|null $error_type Тип ошибки запроса к API. По умолчанию равно <code>null</code>
@@ -402,6 +504,11 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
             'error_code' => $this->getErrorCode(),
             'error_type' => $this->getErrorType(),
             'errors' => $this->getErrors(),
+            'rate_limit' => array_filter([
+                'limit' => $this->getRateLimitLimit(),
+                'remaining' => $this->getRateLimitRemaining(),
+                'reset' => $this->getRateLimitReset(),
+            ], static fn (?int $value): bool => $value !== null),
         ]);
     }
 
@@ -430,6 +537,8 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
      *      'error_code'    => (string),
      *      'error_type'    => (string),
      *      'errors'        => (array),
+     *
+     *      'rate_limit'    => ['limit' => (int), 'remaining' => (int), 'reset' => (int)],
      *  ]
      * </pre>
      *
@@ -488,6 +597,20 @@ class TeletypeBadRequestExceptionWithContext extends TeletypeBadRequestBaseExcep
 
             if ($error_type = ($exception_context['error_type'] ?? null)) {
                 $exception->setErrorType($error_type);
+            }
+
+            if (is_array($rate_limit = ($exception_context['rate_limit'] ?? null))) {
+                if (isset($rate_limit['limit'])) {
+                    $exception->setRateLimitLimit((int) $rate_limit['limit']);
+                }
+
+                if (isset($rate_limit['remaining'])) {
+                    $exception->setRateLimitRemaining((int) $rate_limit['remaining']);
+                }
+
+                if (isset($rate_limit['reset'])) {
+                    $exception->setRateLimitReset((int) $rate_limit['reset']);
+                }
             }
         }
 

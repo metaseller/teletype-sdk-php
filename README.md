@@ -3,9 +3,8 @@ PHP SDK for Teletype App API
 
 https://teletype.app/ является популярным удобным агрегатором чатов и сообщений из мессенджеров и социальных сетей для бизнеса.
 
-ВАЖНО: Данная библиотека является пока еще НЕ ЯВЛЯЕТСЯ полноценным SDK для работы с Teletype App API через PHP. 
-Она находится в ранней стадии разработки. В библиотеке реализованы все 57 разрешённых операций GET/POST модуля Public API: проекты, каналы, группы, клиенты, диалоги, сообщения, шаблоны и интеграции.
-В настоящее время ведется работа по добавлению всех доступных методов API 
+ВАЖНО: Библиотека находится в ранней стадии разработки и пока не является полноценным SDK для работы с Teletype App API через PHP.
+В ней реализованы все 57 операций GET/POST модуля Public API: проекты, каналы, группы, клиенты, диалоги, сообщения, шаблоны и интеграции.
 
 Документация по API Teletype App в формате Swagger 3.0 для разработчиков доступна по ссылке: https://teletype.app/help/api/
 
@@ -36,7 +35,7 @@ src/traits - Вспомогательные трейты
 
 ```
 $ git clone git@github.com:metaseller/teletype-sdk-php .
-composer update
+$ composer install
 ```
 
 Также вы можете установить SDK в свой проект через [composer](http://getcomposer.org/download/)
@@ -85,7 +84,7 @@ $token = '<Your Teletype App Public Api Token>';
 $teletype_app = TeletypeServices::create($token);
 
 /**
- * Выполним запроса к API на получение информации о проекте
+ * Выполним запрос к API на получение информации о проекте
  *
  * Запрос не принимает никаких параметров на вход
  *
@@ -97,7 +96,14 @@ try {
     echo 'Api error:' . PHP_EOL;
 
     if ($e instanceof TeletypeBadRequestExceptionWithContext) {
-        var_dump($e->getExceptionContext());
+        // getExceptionContext() содержит данные запроса (телефоны, email, тексты сообщений):
+        // не выводите и не логируйте его целиком
+        var_dump([
+            'httpStatus' => $e->getResponseHttpStatusCode(),
+            'errorCode' => $e->getErrorCode(),
+            'errorType' => $e->getErrorType(),
+            'message' => $e->getErrorMessage() ?? $e->getErrorText() ?? $e->getMessage(),
+        ]);
     } else {
         var_dump($e->getMessage());
     }
@@ -106,7 +112,7 @@ try {
 }
 
 /** Выводим полученную информацию о проекте в виде массива */
-echo ' - Project "' . $project->id . "' data:" . PHP_EOL . PHP_EOL;
+echo ' - Project "' . $project->id . '" data:' . PHP_EOL . PHP_EOL;
 echo 'Project as array:' . PHP_EOL;
 
 var_dump($project->asArray());
@@ -127,6 +133,8 @@ echo PHP_EOL;
 ```php
 /** Мы можем получить экземпляр владельца проекта как объект класса {@link TeletypeOperator} */
 
+$owner = null;
+
 try {
     $owner = $project->owner;
 } catch (Throwable $e) {
@@ -135,11 +143,11 @@ try {
 }
 
 if ($owner) {
-    /** Выводим полученную информацию о проекте в виде массива */
+    /** Выводим полученную информацию о владельце проекта в виде массива */
     echo 'Project owner data:' . PHP_EOL;
     var_dump($owner->asArray());
 
-    /** Выводим полученную информацию о проекте в сериализованном вида */
+    /** Выводим полученную информацию о владельце проекта в сериализованном виде */
     var_dump($owner->asJson());
 } else {
     echo 'Owner model is empty';
@@ -239,6 +247,30 @@ $templates = $teletype_app->templateMessageService->getTemplates();
 `getClients()` с фильтром clientId возвращает одного клиента вместо страницы. `getDialog()` возвращает последнюю сессию с sessionId; список getDialogs() содержит агрегаты с id. Страницы сохраняют currentPage/totalItems/totalPages/pageSize, а диалоги — также totalUnanswered. Вложенные payload, метаданные вложений и CRM-каналов сохраняются массивами. Новые сервисы не кэшируют изменяемые списки.
 
 Входы сохраняют серверные имена: tag_id для тегов клиента, operator_id для оператора диалога, category_appointed_id для категории. `updateClient()` принимает additional_payload как JSON-строку. CRM createTemplate/updateTemplate принимают body, target_channel, title, active и object/event (Joinposter) либо status (МойСклад). Удаление заметки и CRM-шаблона использует GET согласно серверным маршрутам и изменяет данные.
+
+# Ограничения запросов и заголовки
+
+При превышении лимита Public API отвечает HTTP 200 с `errorsType: TooManyRequestsException` и кодом `429`. SDK бросает `TeletypeBadRequestExceptionWithContext`, в котором доступны значения заголовков `X-Rate-Limit-*` из ответа:
+
+```php
+try {
+    $dialogs = $teletype_app->dialogService->getDialogs();
+} catch (TeletypeBadRequestExceptionWithContext $e) {
+    if ($e->isRateLimitExceeded()) {
+        $limit = $e->getRateLimitLimit();         // X-Rate-Limit-Limit: лимит запросов за интервал
+        $remaining = $e->getRateLimitRemaining(); // X-Rate-Limit-Remaining: оставшиеся запросы
+        $reset = $e->getRateLimitReset();         // X-Rate-Limit-Reset: секунд до полного восстановления
+
+        sleep(max(1, (int) $reset));
+    }
+}
+```
+
+Если сервер не вернул заголовок, соответствующий геттер возвращает `null`. Значения также попадают в `getExceptionContext()['rate_limit']`.
+
+Заголовки из `CURLOPT_HTTPHEADER`, переданные через `setClientOptions()`/`updateClientOptions()`, добавляются к заголовкам SDK. При совпадении имени (без учёта регистра) приоритет у заголовков SDK: `X-App-Name` и `Content-Type`. Пользовательский `CURLOPT_HEADERFUNCTION` вызывается для каждой строки заголовков ответа; его возвращаемое значение не учитывается.
+
+Аргумент `$app_name` фабрики `TeletypeServices` применяется и без токена. Если передать `null` или пустую строку, сохраняется `X-App-Name` переданного `ClientConnection` (для нового соединения — `ClientConnection::DEFAULT_APP_NAME`).
 
 # Самостоятельные запускаемые примеры
 

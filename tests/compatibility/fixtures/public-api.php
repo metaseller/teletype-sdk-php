@@ -31,6 +31,8 @@ $data = match ($path) {
         'query' => $_GET,
         'body' => $_POST,
         'app' => $_SERVER['HTTP_X_APP_NAME'] ?? null,
+        'trace' => $_SERVER['HTTP_X_TRACE_ID'] ?? null,
+        'content_type' => $_SERVER['CONTENT_TYPE'] ?? null,
     ],
     '/scalar' => false,
     default => null,
@@ -51,6 +53,17 @@ if ($path === '/error') {
             ['code' => 403, 'message' => 'Fixture access denied'],
         ],
         'errorsType' => 'ForbiddenException',
+    ], JSON_THROW_ON_ERROR);
+} elseif ($path === '/rate-limited') {
+    header('X-Rate-Limit-Limit: 3');
+    header('X-Rate-Limit-Remaining: 0');
+    header('X-Rate-Limit-Reset: 2');
+
+    echo json_encode([
+        'success' => false,
+        'data' => null,
+        'errors' => [['code' => 429, 'message' => 'Rate limit exceeded']],
+        'errorsType' => 'TooManyRequestsException',
     ], JSON_THROW_ON_ERROR);
 } elseif ($path === '/invalid-json') {
     echo '{';

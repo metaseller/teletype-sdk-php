@@ -119,11 +119,37 @@ abstract class TeletypeBaseService
                 curl_setopt($ch, CURLOPT_POSTFIELDS, $request_post_fields ?: '');
             }
 
+            $client_options = $client_connection->getClientOptions();
+            $request_header = $this->mergeRequestHeaders($client_options[CURLOPT_HTTPHEADER] ?? [], $request_header);
+
             if ($request_header) {
                 curl_setopt($ch, CURLOPT_HTTPHEADER, $request_header);
             }
 
+            $response_headers = [];
+            $user_header_function = $client_options[CURLOPT_HEADERFUNCTION] ?? null;
+
+            curl_setopt($ch, CURLOPT_HEADERFUNCTION, static function ($curl_handle, string $header_line) use (&$response_headers, $user_header_function): int {
+                if (is_callable($user_header_function)) {
+                    $user_header_function($curl_handle, $header_line);
+                }
+
+                // Новая строка статуса (редирект, 100 Continue) начинает новый набор заголовков
+                if (str_starts_with($header_line, 'HTTP/')) {
+                    $response_headers = [];
+                } elseif (str_contains($header_line, ':')) {
+                    [$header_name, $header_value] = explode(':', $header_line, 2);
+                    $response_headers[mb_strtolower(trim($header_name))] = trim($header_value);
+                }
+
+                return strlen($header_line);
+            });
+
             $response = curl_exec($ch);
+
+            $request_exception->setRateLimitLimit($this->parseIntHeader($response_headers, 'x-rate-limit-limit'));
+            $request_exception->setRateLimitRemaining($this->parseIntHeader($response_headers, 'x-rate-limit-remaining'));
+            $request_exception->setRateLimitReset($this->parseIntHeader($response_headers, 'x-rate-limit-reset'));
 
             $request_time = microtime(true) - $request_time;
             $request_exception->setResponseTime($request_time);
@@ -211,6 +237,59 @@ abstract class TeletypeBaseService
     public static function create(TeletypeServices $teletype_services_factory): static
     {
         return new static($teletype_services_factory);
+    }
+
+    /**
+     * Объединение пользовательских заголовков из CURLOPT_HTTPHEADER с заголовками SDK
+     *
+     * Заголовки SDK (X-App-Name, Content-Type) имеют приоритет: одноимённые пользовательские заголовки
+     * отбрасываются без учёта регистра имени, остальные сохраняются в исходном порядке.
+     *
+     * @param mixed $user_headers Значение CURLOPT_HTTPHEADER из настроек соединения
+     * @param list<string> $sdk_headers Заголовки, формируемые SDK для текущего запроса
+     *
+     * @return list<string> Итоговый список заголовков запроса
+     */
+    protected function mergeRequestHeaders(mixed $user_headers, array $sdk_headers): array
+    {
+        $sdk_header_names = [];
+
+        foreach ($sdk_headers as $sdk_header) {
+            $sdk_header_names[] = mb_strtolower(trim(explode(':', $sdk_header, 2)[0]));
+        }
+
+        $headers = [];
+
+        foreach (is_array($user_headers) ? $user_headers : [] as $user_header) {
+            if (!is_string($user_header) || trim($user_header) === '') {
+                continue;
+            }
+
+            if (!in_array(mb_strtolower(trim(explode(':', $user_header, 2)[0])), $sdk_header_names, true)) {
+                $headers[] = $user_header;
+            }
+        }
+
+        return array_merge($headers, $sdk_headers);
+    }
+
+    /**
+     * Получение целочисленного значения заголовка ответа
+     *
+     * @param array<string, string> $headers Заголовки ответа с именами в нижнем регистре
+     * @param string $name Имя заголовка в нижнем регистре
+     *
+     * @return int|null Значение заголовка или null, если заголовок отсутствует или не является целым числом
+     */
+    protected function parseIntHeader(array $headers, string $name): ?int
+    {
+        if (!isset($headers[$name])) {
+            return null;
+        }
+
+        $value = filter_var($headers[$name], FILTER_VALIDATE_INT);
+
+        return $value === false ? null : $value;
     }
 
     /**

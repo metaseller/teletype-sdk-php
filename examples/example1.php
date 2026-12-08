@@ -46,7 +46,7 @@ try {
 }
 
 /** Выводим полученную информацию о проекте в виде массива */
-echo ' - Project "' . $project->id . "' data:" . PHP_EOL . PHP_EOL;
+echo ' - Project "' . $project->id . '" data:' . PHP_EOL . PHP_EOL;
 echo 'Project as array:' . PHP_EOL;
 
 var_dump($project->asArray());

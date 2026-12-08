@@ -139,6 +139,29 @@ try {
         assert($exception->getErrors() === []);
     }
 
+    try {
+        $service->request('rate-limited', [], 'GET');
+        throw new RuntimeException('Ожидалось исключение превышения лимита');
+    } catch (TeletypeBadRequestExceptionWithContext $exception) {
+        assert($exception->isRateLimitExceeded(), 'TooManyRequestsException должен распознаваться как превышение лимита');
+        assert($exception->getResponseHttpStatusCode() === 200);
+        assert($exception->getRateLimitLimit() === 3);
+        assert($exception->getRateLimitRemaining() === 0, 'Нулевой остаток должен сохраняться, а не превращаться в null');
+        assert($exception->getRateLimitReset() === 2);
+        assert($exception->getExceptionContext()['rate_limit'] === ['limit' => 3, 'remaining' => 0, 'reset' => 2]);
+    }
+
+    try {
+        $service->request('api-errors', [], 'GET');
+    } catch (TeletypeBadRequestExceptionWithContext $exception) {
+        assert(!$exception->isRateLimitExceeded());
+        assert($exception->getRateLimitLimit() === null && $exception->getRateLimitRemaining() === null && $exception->getRateLimitReset() === null);
+        assert(!array_key_exists('rate_limit', $exception->getExceptionContext()), 'Без заголовков лимита ключ rate_limit не нужен');
+    }
+
+    $restored = new TeletypeBadRequestExceptionWithContext(exception_context: ['rate_limit' => ['limit' => 5, 'remaining' => 0, 'reset' => 1]]);
+    assert($restored->getRateLimitLimit() === 5 && $restored->getRateLimitRemaining() === 0 && $restored->getRateLimitReset() === 1);
+
     $raw_error = $service->request('api-errors', [], 'GET', false);
     assert(json_decode($raw_error, true, 512, JSON_THROW_ON_ERROR)['errorsType'] === 'ForbiddenException');
 

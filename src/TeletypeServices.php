@@ -109,8 +109,8 @@ class TeletypeServices
      * Конструктор класса
      *
      * @param string|null $api_token Токен доступа к Teletype App API
-     * @param string|null $app_name Значение AppName для запросов к Teletype App API. Если установлено <code>null</code>,
-     * то будет использовано значение {@link ClientConnection::DEFAULT_APP_NAME}
+     * @param string|null $app_name Значение AppName для запросов к Teletype App API. Если передано <code>null</code> или пустая строка,
+     * сохраняется значение из соединения: для нового соединения это {@link ClientConnection::DEFAULT_APP_NAME}
      * @param ClientConnection|null $user_client_connection Экземпляр модели настроек соединения с API сервиса Teletype App
      */
     public function __construct(?string $api_token = null, ?string $app_name = null, ?ClientConnection $user_client_connection = null)
@@ -118,9 +118,11 @@ class TeletypeServices
         $this->setClientConnection($user_client_connection ?? new ClientConnection());
 
         if ($api_token) {
-            $this->updateApiToken($api_token)
-                ->updateAppName($app_name ?: ClientConnection::DEFAULT_APP_NAME)
-            ;
+            $this->updateApiToken($api_token);
+        }
+
+        if ($app_name !== null && $app_name !== '') {
+            $this->updateAppName($app_name);
         }
     }
 
@@ -311,8 +313,8 @@ class TeletypeServices
      * Метод создания экземпляра Фабрики сервисов
      *
      * @param string $api_token Токен доступа к Teletype App API
-     * @param string|null $app_name Значение AppName для запросов к Teletype App API. Если установлено <code>null</code>,
-     * то будет использовано значение {@link ClientConnection::DEFAULT_APP_NAME}
+     * @param string|null $app_name Значение AppName для запросов к Teletype App API. Если передано <code>null</code> или пустая строка,
+     * сохраняется значение из соединения: для нового соединения это {@link ClientConnection::DEFAULT_APP_NAME}
      * @param ClientConnection|null $user_client_connection Экземпляр модели настроек соединения с API сервиса Teletype App
      *
      * @return static Текущий экземпляр Фабрики клиентов
