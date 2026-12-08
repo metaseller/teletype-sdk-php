@@ -32,3 +32,11 @@ phpunit.phar
 
 # nginx config file
 *.conf
+
+# Local project documentation
+/ai_docs/
+
+# Local agent instructions
+/AGENTS.md
+/CLAUDE.md
+/.agents/
