@@ -59,7 +59,7 @@ switch ($path) {
     case '/whatsapp-edna/send-template/channel-one':
         $expected_post = ['dialogId' => 'dialog-one', 'templateId' => 'template-one'];
         if (isset($_POST['template_params'])) {
-            $expected_post['template_params'] = ['text_variables' => ['first' => 'Один', 'second' => 'Два'], 'button_variables' => [['text' => 'Кнопка']]];
+            $expected_post['template_params'] = ['text_variables' => ['Один', 'Два'], 'button_variables' => [['text' => 'Кнопка']]];
             $expected_post['template_options'] = ['comment' => 'Комментарий', 'sendDelay' => '0', 'priority' => 'NORMAL'];
         }
         $data = ['ids' => ['template-message-one', 'template-message-two']];

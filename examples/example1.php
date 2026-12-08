@@ -32,12 +32,17 @@ try {
     echo 'Api error:' . PHP_EOL;
 
     if ($e instanceof TeletypeBadRequestExceptionWithContext) {
-        var_dump($e->getExceptionContext());
+        var_dump([
+            'httpStatus' => $e->getResponseHttpStatusCode(),
+            'errorCode' => $e->getErrorCode(),
+            'errorType' => $e->getErrorType(),
+            'message' => str_replace($token, '[hidden]', $e->getErrorMessage() ?? $e->getErrorText() ?? $e->getMessage()),
+        ]);
     } else {
-        var_dump($e->getMessage());
+        var_dump(str_replace($token, '[hidden]', $e->getMessage()));
     }
 
-    die();
+    exit(1);
 }
 
 /** Выводим полученную информацию о проекте в виде массива */
@@ -68,12 +73,17 @@ try {
     echo 'Api error:' . PHP_EOL;
 
     if ($e instanceof TeletypeBadRequestExceptionWithContext) {
-        var_dump($e->getExceptionContext());
+        var_dump([
+            'httpStatus' => $e->getResponseHttpStatusCode(),
+            'errorCode' => $e->getErrorCode(),
+            'errorType' => $e->getErrorType(),
+            'message' => str_replace($token, '[hidden]', $e->getErrorMessage() ?? $e->getErrorText() ?? $e->getMessage()),
+        ]);
     } else {
-        var_dump($e->getMessage());
+        var_dump(str_replace($token, '[hidden]', $e->getMessage()));
     }
 
-    die();
+    exit(1);
 }
 
 echo 'Project has ' . count($operators) . ' operators:' . PHP_EOL;

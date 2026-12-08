@@ -243,3 +243,5 @@ $templates = $teletype_app->templateMessageService->getTemplates();
 # Самостоятельные запускаемые примеры
 
 В [examples/README.md](examples/README.md) перечислены 16 сценариев. Откройте нужный `exampleN.php`, замените токен и параметры в начале файла, затем запустите `php ./examples/exampleN.php`. Все вызовы и вывод результата находятся непосредственно в этом файле, по образцу `example1.php`.
+
+По умолчанию SDK проверяет TLS-сертификат и имя сервера. `updateClientOptions()` сохраняет числовые ключи cURL. Авторизационный параметр token исключён из диагностического request_payload. Для WhatsApp Edna `text_variables` передаётся позиционным списком значений для `{{1}}`, `{{2}}`, а не словарём имён.

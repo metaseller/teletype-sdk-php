@@ -26,9 +26,9 @@ $channel_id = '<WhatsApp Edna channel id>';
 $dialog_id = '<Dialog id>';
 $template_id = '<Template id>';
 
-/** Замените name переменной из вашего шаблона; для шаблона без переменных используйте []. */
+/** Значения задаются по порядку {{1}}, {{2}}, ...; для шаблона без переменных используйте []. */
 $template_params = [
-    'text_variables' => ['name' => 'Иван'],
+    'text_variables' => ['Иван'],
 ];
 $template_options = [
     'priority' => 'NORMAL',

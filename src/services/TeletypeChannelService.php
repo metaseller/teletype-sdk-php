@@ -76,7 +76,7 @@ class TeletypeChannelService extends TeletypeBaseService
      * @param string $channel_id Внешний идентификатор канала WhatsApp Edna
      * @param string $dialog_id Внешний идентификатор диалога этого канала
      * @param string $template_id Внешний идентификатор шаблона этого канала
-     * @param array<string, mixed> $template_params Переменные text_variables, button_variables, header_variables и attachment
+     * @param array<string, mixed> $template_params Переменные шаблона: text_variables — позиционный list<string> для {{1}}, {{2}}; также button_variables, header_variables и attachment
      * @param array<string, mixed> $template_options Опции comment, sendDelay и priority
      *
      * @return TeletypeTemplateSendResult Идентификаторы созданных сообщений

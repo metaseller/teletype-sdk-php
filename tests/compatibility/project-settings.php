@@ -47,7 +47,7 @@ try {
 }
 
 $template_result = $channels->sendWhatsappEdnaTemplate('channel-one', 'dialog-one', 'template-one', [
-    'text_variables' => ['first' => 'Один', 'second' => 'Два'],
+    'text_variables' => ['Один', 'Два'],
     'button_variables' => [['text' => 'Кнопка']],
 ], ['comment' => 'Комментарий', 'sendDelay' => 0, 'priority' => 'NORMAL']);
 assert($template_result->ids === ['template-message-one', 'template-message-two']);

@@ -101,7 +101,10 @@ abstract class TeletypeBaseService
 
         $request_exception_base_error_message = 'Error on calling function "' . $method . '"';
         $request_exception = new TeletypeBadRequestExceptionWithContext($request_exception_base_error_message);
-        $request_exception->setRequestPayload(array_merge($data, $request_url_params));
+        // Авторизационный token передаётся серверу, но не сохраняется в диагностике.
+        $request_payload = $data;
+        unset($request_payload['token']);
+        $request_exception->setRequestPayload($request_payload);
 
         try {
             $request_time = microtime(true);

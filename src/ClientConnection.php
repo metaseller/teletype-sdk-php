@@ -130,8 +130,8 @@ class ClientConnection
     {
         $this->curlOptions[CURLOPT_CONNECTTIMEOUT] = $this->curlOptions[CURLOPT_CONNECTTIMEOUT] ?? static::TELETYPE_APP_API_DEFAULT_CONNECT_TIMEOUT;
         $this->curlOptions[CURLOPT_TIMEOUT] = $this->curlOptions[CURLOPT_TIMEOUT] ?? static::TELETYPE_APP_API_DEFAULT_TIMEOUT;
-        $this->curlOptions[CURLOPT_SSL_VERIFYPEER] = $this->curlOptions[CURLOPT_SSL_VERIFYPEER] ?? 0;
-        $this->curlOptions[CURLOPT_SSL_VERIFYHOST] = $this->curlOptions[CURLOPT_SSL_VERIFYHOST] ?? 0;
+        $this->curlOptions[CURLOPT_SSL_VERIFYPEER] = $this->curlOptions[CURLOPT_SSL_VERIFYPEER] ?? true;
+        $this->curlOptions[CURLOPT_SSL_VERIFYHOST] = $this->curlOptions[CURLOPT_SSL_VERIFYHOST] ?? 2;
         $this->curlOptions[CURLOPT_VERBOSE] = $this->curlOptions[CURLOPT_VERBOSE] ?? 0;
 
         $this->curlOptions[CURLOPT_RETURNTRANSFER] = 1;
@@ -166,7 +166,7 @@ class ClientConnection
      */
     public function updateClientOptions(array $user_options = []): static
     {
-        $this->setClientOptions(array_merge($this->curlOptions, $user_options));
+        $this->setClientOptions(array_replace($this->curlOptions, $user_options));
 
         return $this;
     }

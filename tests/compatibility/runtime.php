@@ -65,6 +65,7 @@ try {
         ->setClientOptions([CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2])
     ;
     $sdk = TeletypeServices::create('fixture-token', 'fixture-app', $connection);
+    require __DIR__ . '/connection-options.php';
     $service = $sdk->projectService;
     assert($sdk->projectService === $service, 'Фабрика должна повторно использовать сервис');
 
@@ -96,11 +97,13 @@ try {
     assert($service->request('http-error', [], 'GET', true, false) === null);
 
     try {
-        $service->request('error', [], 'GET');
+        $service->request('error', ['filter' => 'diagnostic', 'token' => 'caller-fixture'], 'GET');
         throw new RuntimeException('Ожидалось API-исключение');
     } catch (TeletypeBadRequestExceptionWithContext $exception) {
         assert($exception->getErrorCode() === '422', 'Числовой код старого API должен сохраняться как строка');
         assert($exception->getErrorMessage() === 'Fixture error');
+        assert(!array_key_exists('token', $exception->getRequestPayload()));
+        assert($exception->getExceptionContext()['request_payload'] === ['filter' => 'diagnostic']);
         assert($exception->getErrorText() === 'Fixture error');
         assert($exception->getResponseHttpStatusCode() === 200);
     }
