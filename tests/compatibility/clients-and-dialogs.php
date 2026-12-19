@@ -59,7 +59,6 @@ assert($dialogs->markUnanswered('dialog-one') === false);
 assert($dialogs->setOperator('dialog-one', 'operator-one'));
 assert($dialogs->setCategory('dialog-one', 'category-one'));
 assert($dialogs->autoAssignOperator('dialog-one') === false);
-assert($dialogs->autoAssignOperator('dialog-one', 'GET') === false);
 $session = $sdk->sessionService->getSession('session-one');
 assert($session->sessionId === 'session-one' && $session->rate === 0 && $session->closedAt === null);
 try {

@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: composer install --no-interaction --no-progress
+      - name: Download Public API specification
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --max-time 60 https://teletype.app/help/api/ -o api.html
+          php <<'PHP'
+          <?php
+          $html = file_get_contents('api.html');
+          if (!preg_match('~data:application/yaml;base64,([A-Za-z0-9+/=]+)~', $html, $matches)) {
+              throw new RuntimeException('В документации не найден public_api.yaml');
+          }
+          file_put_contents('public_api.yaml', base64_decode($matches[1], true));
+          PHP
+      - run: php -d zend.assertions=1 -d assert.exception=1 tests/compatibility/runtime.php public_api.yaml

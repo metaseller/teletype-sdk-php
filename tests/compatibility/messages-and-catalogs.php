@@ -28,7 +28,6 @@ try {
     unlink($file);
 }
 assert($messages->deleteMessage('message-one') === false);
-assert($messages->deleteMessage('message-one', 'GET') === false);
 assert($messages->updateMessage('message-one', 'Изменённый текст'));
 $collection = $sdk->templateMessageService->getTemplates();
 $directories = $collection->directories;

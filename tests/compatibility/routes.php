@@ -43,11 +43,6 @@ foreach ($specification['paths'] as $path => $operations) {
     }
 }
 
-// Для этих двух операций сервер также поддерживает GET, в документации указан только POST
-$additional_routes = ['GET /message/delete/message-one', 'GET /dialog/auto-assign-operator/dialog-one'];
-$unexpected = array_diff($unexpected, $additional_routes);
-$missing = array_merge($missing, array_diff($additional_routes, $routes));
-
 $errors = [];
 if ($missing) {
     $errors[] = 'Нет запросов SDK для операций Public API: ' . implode(', ', $missing);

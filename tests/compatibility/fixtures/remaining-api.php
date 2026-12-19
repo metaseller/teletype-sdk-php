@@ -5,7 +5,6 @@ declare(strict_types=1);
 // Самостоятельные HTTP-контракты по server actions и view-методам, без SDK-кода.
 $expected_post = null;
 $expected_get = [];
-$allowed_methods = ['GET'];
 $client = ['id' => 'client-one', 'name' => 'Первый', 'phone' => 'fixture-phone', 'telegram_bot' => ['id' => 'tg-client'], 'gender' => 2, 'customFields' => ['loyal' => false], 'info' => ['additionalPayload' => ['source' => 'fixture']]];
 $session = ['sessionId' => 'session-one', 'operator' => null, 'isOpen' => false, 'channelId' => 'channel-one', 'categoryId' => 'category-one', 'openedAt' => ['timestamp' => 1], 'closedAt' => null, 'rate' => 0];
 $dialog = ['id' => 'dialog-one', 'lastSessionId' => 'session-one', 'client' => ['id' => 'client-one'], 'lastMessage' => ['id' => 'message-one'], 'status' => 20, 'isUnanswered' => false, 'seen' => true];
@@ -92,7 +91,7 @@ switch ($path) {
         $data = true;
         break;
     case '/dialog/auto-assign-operator/dialog-one':
-        $allowed_methods = ['POST', 'GET'];
+        $expected_post = [];
         $data = false;
         break;
     case '/session/view/session-one':
@@ -114,7 +113,7 @@ switch ($path) {
         $data = ['ids' => ['sent-one', 'sent-two']];
         break;
     case '/message/delete/message-one':
-        $allowed_methods = ['POST', 'GET'];
+        $expected_post = [];
         $data = false;
         break;
     case '/message/update/message-one':
@@ -158,10 +157,8 @@ switch ($path) {
         }
 }
 
-if (isset($expected_post)) {
-    $allowed_methods = ['POST'];
-}
-if (!in_array($_SERVER['REQUEST_METHOD'], $allowed_methods, true) || (isset($expected_post) && $_POST !== $expected_post)) {
+$expected_method = isset($expected_post) ? 'POST' : 'GET';
+if ($_SERVER['REQUEST_METHOD'] !== $expected_method || (isset($expected_post) && $_POST !== $expected_post)) {
     throw new RuntimeException('Неверный HTTP-метод или POST-поля: ' . $path);
 }
 foreach ($expected_get as $key => $value) {
