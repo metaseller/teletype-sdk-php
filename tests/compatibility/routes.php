@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Проверка HTTP-методов и маршрутов Public API по спецификации OpenAPI
+ * Проверка HTTP-методов, маршрутов и форматов запросов Public API по спецификации OpenAPI
  *
  * Подключается из runtime.php после выполнения запросов к локальному HTTP-серверу
  *
@@ -17,7 +17,14 @@ $specification = Yaml::parseFile($argv[1]);
 assert(!empty($specification['paths']), 'В спецификации отсутствуют маршруты Public API');
 
 rewind($requests);
-$routes = array_unique(explode(PHP_EOL, trim(stream_get_contents($requests))));
+$content_types = [];
+while (($line = fgets($requests)) !== false) {
+    [$route, $content_type] = explode("\t", rtrim($line, "\r\n"));
+    $content_types[$route][$content_type] = true;
+}
+
+$routes = array_keys($content_types);
+$errors = [];
 $unexpected = $routes;
 $missing = [];
 $count = 0;
@@ -38,12 +45,18 @@ foreach ($specification['paths'] as $path => $operations) {
             $missing[] = $route;
         }
 
+        $content = $operation['requestBody']['content'] ?? [];
+        foreach ($matches as $match) {
+            if ($content && ($invalid = array_diff_key($content_types[$match], $content))) {
+                $errors[] = $route . ': Content-Type ' . implode(', ', array_keys($invalid)) . ', ожидается ' . implode(', ', array_keys($content));
+            }
+        }
+
         $unexpected = array_diff($unexpected, $matches);
         $count++;
     }
 }
 
-$errors = [];
 if ($missing) {
     $errors[] = 'Нет запросов SDK для операций Public API: ' . implode(', ', $missing);
 }

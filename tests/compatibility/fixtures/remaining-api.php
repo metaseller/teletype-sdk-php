@@ -46,7 +46,7 @@ switch ($path) {
         $data = ['loyal' => false, 'count' => 0, 'description' => null];
         break;
     case '/client/set-custom-fields/client-one':
-        $expected_post = ['values' => ['loyal' => '0', 'count' => '0', 'description' => '']];
+        $expected_post = ['values' => ['loyal' => '0', 'count' => '0', 'description' => '', 'rating' => '']];
         $data = ['loyal' => false, 'count' => 0, 'description' => null];
         break;
     case '/client/notes-list/client-one':
@@ -133,7 +133,7 @@ switch ($path) {
         $data = [['id' => 'directory-one', 'name' => 'Первый', 'projectId' => 'project-one'], ['id' => 'directory-two', 'name' => 'Второй', 'description' => 'Описание']];
         break;
     case '/tag/list':
-        $data = [['id' => 'tag-one', 'tag' => 'Первый', 'project_id' => 'project-one'], ['id' => 'tag-two', 'tag' => 'Второй', 'color' => '#abcdef']];
+        $data = [['id' => 'tag-one', 'tag' => 'Первый', 'sortOrder' => 3, 'project_id' => 'project-one'], ['id' => 'tag-two', 'tag' => 'Второй', 'color' => '#abcdef', 'sortOrder' => null]];
         break;
     case '/appeal-categories/list':
         $data = [['id' => 'category-one', 'category' => 'Первая', 'projectId' => 'project-one'], ['id' => 'category-two', 'category' => 'Вторая', 'description' => 'Описание']];

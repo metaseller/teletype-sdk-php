@@ -6,7 +6,8 @@ header('Content-Type: application/json');
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 if ((require __DIR__ . '/remaining-api.php') || (require __DIR__ . '/project-settings.php')) {
-    file_put_contents('php://stdout', $_SERVER['REQUEST_METHOD'] . ' ' . $path . PHP_EOL);
+    $content_type = explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0];
+    file_put_contents('php://stdout', $_SERVER['REQUEST_METHOD'] . ' ' . $path . "\t" . $content_type . PHP_EOL);
     return;
 }
 

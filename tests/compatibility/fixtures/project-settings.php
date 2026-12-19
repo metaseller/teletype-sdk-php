@@ -32,6 +32,10 @@ switch ($path) {
         ];
         break;
     case '/project/operators':
+        if (($_SERVER['HTTP_X_AUTH_TOKEN'] ?? $_GET['token'] ?? null) === 'other-token') {
+            echo json_encode(['success' => true, 'data' => [['id' => 'other-operator']]], JSON_THROW_ON_ERROR);
+            return true;
+        }
         $data = [
             ['id' => 'operator-first', 'name' => 'Первый', 'last_name' => 'Оператор', 'roles' => ['operator']],
             ['id' => 'operator-owner', 'name' => 'Второй', 'last_name' => 'Владелец', 'roles' => ['owner']],

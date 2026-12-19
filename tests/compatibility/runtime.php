@@ -193,6 +193,14 @@ try {
     assert($sdk->projectService !== $service, 'Обновление конфигурации должно сбрасывать сервис');
     assert($sdk->projectService->request('echo', [], 'GET')['app'] === 'changed-app');
 
+    $sdk->updateApiToken('other-token');
+    assert($service->getOperators()[0]->id === 'other-operator', 'Сохранённый сервис должен использовать новый токен');
+    $connection->setApiToken('fixture-token');
+    assert($service->getOperators()[0]->id === 'operator-first', 'Смена токена соединения должна сбрасывать кэш');
+    $connection->updateClientOptions([CURLOPT_HTTPHEADER => ['X-Auth-Token: other-token']]);
+    assert($service->getOperators()[0]->id === 'other-operator', 'Токен в заголовке имеет приоритет');
+    $connection->updateClientOptions([CURLOPT_HTTPHEADER => []]);
+
     try {
         (new TeletypeServices())->projectService->request('echo', [], 'GET', true, false);
         throw new RuntimeException('Ожидалась ошибка отсутствующего токена');

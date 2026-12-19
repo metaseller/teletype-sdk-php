@@ -27,6 +27,11 @@ class TeletypeProjectService extends TeletypeBaseService
     protected array $operators = [];
 
     /**
+     * @var string|null Ключ кэша операторов для текущего адреса API и параметров авторизации
+     */
+    protected ?string $operatorsCacheKey = null;
+
+    /**
      * Метод получения экземпляра проекта
      *
      * @return TeletypeProject Экземпляр проекта
@@ -57,13 +62,21 @@ class TeletypeProjectService extends TeletypeBaseService
      */
     public function getOperators(bool $refresh = false): array
     {
-        if (!$refresh && $this->operators) {
+        $connection = $this->getTeletypeServices()->getClientConnection();
+        $cache_key = hash('sha256', serialize([
+            $connection->getApiBaseUrl(),
+            $connection->getApiToken(),
+            $connection->getClientOptions()[CURLOPT_HTTPHEADER] ?? [],
+        ]));
+
+        if (!$refresh && $this->operators && $this->operatorsCacheKey === $cache_key) {
             return $this->operators;
         }
 
         $operators_data = $this->request('project/operators', [], 'GET');
 
         $this->operators = TeletypeOperator::instantiateArrayOfModels($this->getTeletypeServices(), $operators_data);
+        $this->operatorsCacheKey = $cache_key;
 
         return $this->operators;
     }

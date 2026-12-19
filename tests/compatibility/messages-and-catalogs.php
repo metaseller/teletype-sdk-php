@@ -18,6 +18,7 @@ assert(count($items) === 2 && $items[0]->id === 'message-one' && $items[1]->id =
 assert($items[0]->text === 'Первое' && $items[1]->text === 'Второе');
 assert($items[0]->attachments[0]['filename'] === 'fixture.txt' && $items[0]->repliedMessage === ['id' => 'previous-message']);
 assert($items[1]->seen === false);
+assert(isset($items[1]->seen) && empty($items[1]->seen));
 $params = ['text' => 'Сообщение', 'replied_message_id' => 'previous-message'];
 assert($messages->sendMessage('dialog-one', $params + ['url' => 'https://example.invalid/file'])->ids === ['sent-one', 'sent-two']);
 $file = tempnam(sys_get_temp_dir(), 'message-file-');
@@ -41,6 +42,8 @@ assert($directories[1]->description === 'Описание');
 $tags = $sdk->tagService->getTags();
 assert(count($tags) === 2 && $tags[0]->id === 'tag-one' && $tags[1]->id === 'tag-two');
 assert($tags[0]->projectId === 'project-one' && $tags[1]->color === '#abcdef');
+assert($tags[0]->sortOrder === 3 && $tags[1]->sortOrder === null);
+assert($tags[0]->asArray()['sortOrder'] === 3);
 $categories = $sdk->appealCategoryService->getCategories();
 assert(count($categories) === 2 && $categories[0]->id === 'category-one' && $categories[1]->id === 'category-two');
 assert($categories[1]->category === 'Вторая' && $categories[0]->projectId === 'project-one');
