@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 // Самостоятельные HTTP-контракты по server actions и view-методам, без SDK-кода.
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $expected_post = null;
 $expected_get = [];
 $allowed_methods = ['GET'];

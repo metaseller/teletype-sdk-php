@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 // Контракт fixture воспроизводит серверные actions и представления проекта, каналов и групп.
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $group = [
     'id' => 'group-one', 'name' => 'Продажи', 'description' => 'Описание', 'color' => '#abcdef',
     'operatorIds' => ['operator-first', 'operator-owner'], 'supervisorIds' => ['operator-owner'],
@@ -22,6 +21,22 @@ $expected_get = null;
 $data = null;
 
 switch ($path) {
+    case '/project/details':
+        $data = [
+            'id' => 'project-fixture',
+            'name' => 'Проект',
+            'domain' => 'fixture',
+            'owner_id' => 'operator-owner',
+            'url' => 'https://example.invalid',
+            'createdAt' => ['timestamp' => 1],
+        ];
+        break;
+    case '/project/operators':
+        $data = [
+            ['id' => 'operator-first', 'name' => 'Первый', 'last_name' => 'Оператор', 'roles' => ['operator']],
+            ['id' => 'operator-owner', 'name' => 'Второй', 'last_name' => 'Владелец', 'roles' => ['owner']],
+        ];
+        break;
     case '/project/balance':
         $data = ['balance' => 12345, 'promoDaysRemain' => 0, 'promoEndDate' => null, 'paidUntilDate' => '2026-12-31', 'promisedPayment' => 100];
         break;
