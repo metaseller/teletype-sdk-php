@@ -68,6 +68,24 @@ abstract class TeletypeModel
     }
 
     /**
+     * Проверка наличия значения свойства через маппинг атрибутов или геттер
+     *
+     * @param string $name Имя свойства
+     *
+     * @return bool Признак наличия значения, отличного от null
+     */
+    public function __isset(string $name): bool
+    {
+        if (isset(static::API_ATTRIBUTES_MAPPING[$name])) {
+            return isset($this->apiResponseAttributes[static::API_ATTRIBUTES_MAPPING[$name]]);
+        }
+
+        $method_getter = 'get' . ucfirst($name);
+
+        return method_exists($this, $method_getter) && $this->$method_getter() !== null;
+    }
+
+    /**
      * Запись свойства через сеттер или маппинг атрибутов
      *
      * @param string $name Имя свойства

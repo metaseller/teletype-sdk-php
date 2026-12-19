@@ -10,6 +10,7 @@ namespace Metaseller\TeletypeApp\models;
  * @property string|null $id Внешний идентификатор
  * @property string|null $tag Название тега
  * @property string|null $color Цвет
+ * @property int|null $sortOrder Позиция тега в списке
  * @property string|null $projectId Идентификатор проекта
  * @property string|null $description Описание
  */
@@ -22,6 +23,7 @@ class TeletypeTag extends TeletypeModel
         'id' => 'id',
         'tag' => 'tag',
         'color' => 'color',
+        'sortOrder' => 'sortOrder',
         'projectId' => 'project_id',
         'description' => 'description',
     ];

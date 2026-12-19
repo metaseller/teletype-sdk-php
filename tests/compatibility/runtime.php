@@ -35,9 +35,10 @@ $address = stream_socket_get_name($socket, false);
 fclose($socket);
 
 $log = tmpfile();
+$requests = tmpfile();
 $process = proc_open(
     [PHP_BINARY, '-S', $address, __DIR__ . '/fixtures/public-api.php'],
-    [0 => ['pipe', 'r'], 1 => $log, 2 => $log],
+    [0 => ['pipe', 'r'], 1 => $requests, 2 => $log],
     $pipes
 );
 assert(is_resource($process), 'Не удалось запустить локальный HTTP-сервер');
@@ -192,6 +193,14 @@ try {
     assert($sdk->projectService !== $service, 'Обновление конфигурации должно сбрасывать сервис');
     assert($sdk->projectService->request('echo', [], 'GET')['app'] === 'changed-app');
 
+    $sdk->updateApiToken('other-token');
+    assert($service->getOperators()[0]->id === 'other-operator', 'Сохранённый сервис должен использовать новый токен');
+    $connection->setApiToken('fixture-token');
+    assert($service->getOperators()[0]->id === 'operator-first', 'Смена токена соединения должна сбрасывать кэш');
+    $connection->updateClientOptions([CURLOPT_HTTPHEADER => ['X-Auth-Token: other-token']]);
+    assert($service->getOperators()[0]->id === 'other-operator', 'Токен в заголовке имеет приоритет');
+    $connection->updateClientOptions([CURLOPT_HTTPHEADER => []]);
+
     try {
         (new TeletypeServices())->projectService->request('echo', [], 'GET', true, false);
         throw new RuntimeException('Ожидалась ошибка отсутствующего токена');
@@ -213,9 +222,14 @@ try {
     require __DIR__ . '/messages-and-catalogs.php';
     require __DIR__ . '/integration-templates.php';
 
+    if (isset($argv[1])) {
+        require __DIR__ . '/routes.php';
+    }
+
     echo 'OK: SDK compatibility checks on PHP ' . PHP_VERSION . PHP_EOL;
 } finally {
     proc_terminate($process);
     proc_close($process);
+    fclose($requests);
     fclose($log);
 }

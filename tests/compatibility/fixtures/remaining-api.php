@@ -3,10 +3,8 @@
 declare(strict_types=1);
 
 // Самостоятельные HTTP-контракты по server actions и view-методам, без SDK-кода.
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $expected_post = null;
 $expected_get = [];
-$allowed_methods = ['GET'];
 $client = ['id' => 'client-one', 'name' => 'Первый', 'phone' => 'fixture-phone', 'telegram_bot' => ['id' => 'tg-client'], 'gender' => 2, 'customFields' => ['loyal' => false], 'info' => ['additionalPayload' => ['source' => 'fixture']]];
 $session = ['sessionId' => 'session-one', 'operator' => null, 'isOpen' => false, 'channelId' => 'channel-one', 'categoryId' => 'category-one', 'openedAt' => ['timestamp' => 1], 'closedAt' => null, 'rate' => 0];
 $dialog = ['id' => 'dialog-one', 'lastSessionId' => 'session-one', 'client' => ['id' => 'client-one'], 'lastMessage' => ['id' => 'message-one'], 'status' => 20, 'isUnanswered' => false, 'seen' => true];
@@ -48,7 +46,7 @@ switch ($path) {
         $data = ['loyal' => false, 'count' => 0, 'description' => null];
         break;
     case '/client/set-custom-fields/client-one':
-        $expected_post = ['values' => ['loyal' => '0', 'count' => '0', 'description' => '']];
+        $expected_post = ['values' => ['loyal' => '0', 'count' => '0', 'description' => '', 'rating' => '']];
         $data = ['loyal' => false, 'count' => 0, 'description' => null];
         break;
     case '/client/notes-list/client-one':
@@ -93,7 +91,7 @@ switch ($path) {
         $data = true;
         break;
     case '/dialog/auto-assign-operator/dialog-one':
-        $allowed_methods = ['POST', 'GET'];
+        $expected_post = [];
         $data = false;
         break;
     case '/session/view/session-one':
@@ -115,7 +113,7 @@ switch ($path) {
         $data = ['ids' => ['sent-one', 'sent-two']];
         break;
     case '/message/delete/message-one':
-        $allowed_methods = ['POST', 'GET'];
+        $expected_post = [];
         $data = false;
         break;
     case '/message/update/message-one':
@@ -135,7 +133,7 @@ switch ($path) {
         $data = [['id' => 'directory-one', 'name' => 'Первый', 'projectId' => 'project-one'], ['id' => 'directory-two', 'name' => 'Второй', 'description' => 'Описание']];
         break;
     case '/tag/list':
-        $data = [['id' => 'tag-one', 'tag' => 'Первый', 'project_id' => 'project-one'], ['id' => 'tag-two', 'tag' => 'Второй', 'color' => '#abcdef']];
+        $data = [['id' => 'tag-one', 'tag' => 'Первый', 'sortOrder' => 3, 'project_id' => 'project-one'], ['id' => 'tag-two', 'tag' => 'Второй', 'color' => '#abcdef', 'sortOrder' => null]];
         break;
     case '/appeal-categories/list':
         $data = [['id' => 'category-one', 'category' => 'Первая', 'projectId' => 'project-one'], ['id' => 'category-two', 'category' => 'Вторая', 'description' => 'Описание']];
@@ -159,10 +157,8 @@ switch ($path) {
         }
 }
 
-if (isset($expected_post)) {
-    $allowed_methods = ['POST'];
-}
-if (!in_array($_SERVER['REQUEST_METHOD'], $allowed_methods, true) || (isset($expected_post) && $_POST !== $expected_post)) {
+$expected_method = isset($expected_post) ? 'POST' : 'GET';
+if ($_SERVER['REQUEST_METHOD'] !== $expected_method || (isset($expected_post) && $_POST !== $expected_post)) {
     throw new RuntimeException('Неверный HTTP-метод или POST-поля: ' . $path);
 }
 foreach ($expected_get as $key => $value) {

@@ -9,13 +9,13 @@ namespace Metaseller\TeletypeApp\models;
  *
  * @property string|null $id Внешний идентификатор
  * @property bool|null $isOnline Признак присутствия онлайн
- * @property array<array-key, mixed>|null $lastOnlineAt Время последнего присутствия
+ * @property string|null $lastOnlineAt Время последнего присутствия
  * @property bool|null $phoneIsLocked Запрет изменения телефона
  * @property bool|null $emailIsLocked Запрет изменения email
  * @property bool|null $banned Признак блокировки
  * @property mixed $averageRate Средняя оценка
- * @property array<array-key, mixed>|null $firstMessageAt Время первого сообщения
- * @property array<array-key, mixed>|null $lastMessageAt Время последнего сообщения
+ * @property string|null $firstMessageAt Время первого сообщения
+ * @property string|null $lastMessageAt Время последнего сообщения
  * @property string|null $name Имя
  * @property string|null $avatar URL аватара
  * @property string|null $avatarOriginal URL исходного аватара

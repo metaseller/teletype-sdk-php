@@ -27,6 +27,24 @@ abstract class TeletypeBaseService
     ];
 
     /**
+     * @var list<string> Пути методов с телом application/x-www-form-urlencoded без параметров пути
+     */
+    protected const array URLENCODED_METHODS = [
+        'project/update-public-api',
+        'client/add-tag',
+        'client/remove-tag',
+        'client/update',
+        'client/set-custom-fields',
+        'client/create-note',
+        'dialog/set-operator',
+        'whatsapp-edna/send-template',
+        'joinposter/create-template',
+        'joinposter/update-template',
+        'moi-sklad/create-template',
+        'moi-sklad/update-template',
+    ];
+
+    /**
      * @var int Максимальная длина тела ответа (в символах), сохраняемая в контексте исключения
      */
     protected const int MAX_CONTENT_LENGTH_IN_EXCEPTION = 2048;
@@ -94,9 +112,14 @@ abstract class TeletypeBaseService
 
         if ($type === 'POST') {
             $request_post_fields = $this->preparePostFields($data);
-            $request_header[] = $request_post_fields
-                ? 'Content-Type: multipart/form-data'
-                : 'Content-Type: application/x-www-form-urlencoded';
+            $route = implode('/', array_slice(explode('/', $method, 3), 0, 2));
+
+            if (!$request_post_fields || in_array($route, static::URLENCODED_METHODS, true)) {
+                $request_post_fields = http_build_query($request_post_fields, '', '&');
+                $request_header[] = 'Content-Type: application/x-www-form-urlencoded';
+            } else {
+                $request_header[] = 'Content-Type: multipart/form-data';
+            }
         }
 
         $request_exception_base_error_message = 'Error on calling function "' . $method . '"';
@@ -116,7 +139,7 @@ abstract class TeletypeBaseService
 
             if ($type === 'POST') {
                 curl_setopt($ch, CURLOPT_POST, true);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $request_post_fields ?: '');
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $request_post_fields);
             }
 
             $client_options = $client_connection->getClientOptions();
@@ -293,7 +316,7 @@ abstract class TeletypeBaseService
     }
 
     /**
-     * Подготовка вложенных полей multipart с сохранением файлов и логических значений
+     * Подготовка вложенных полей POST с сохранением файлов и логических значений
      *
      * @param array<string, mixed> $data Поля запроса
      * @param string $prefix Префикс вложенного поля
@@ -310,7 +333,7 @@ abstract class TeletypeBaseService
             if (is_array($value)) {
                 $fields = array_replace($fields, $this->preparePostFields($value, $name));
             } else {
-                $fields[$name] = is_bool($value) ? (int) $value : $value;
+                $fields[$name] = is_bool($value) ? (int) $value : ($value ?? '');
             }
         }
 

@@ -4,28 +4,14 @@ declare(strict_types=1);
 
 header('Content-Type: application/json');
 
-if (require __DIR__ . '/remaining-api.php') {
-    return;
-}
-
-if (require __DIR__ . '/project-settings.php') {
-    return;
-}
-
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+if ((require __DIR__ . '/remaining-api.php') || (require __DIR__ . '/project-settings.php')) {
+    $content_type = explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0];
+    file_put_contents('php://stdout', $_SERVER['REQUEST_METHOD'] . ' ' . $path . "\t" . $content_type . PHP_EOL);
+    return;
+}
+
 $data = match ($path) {
-    '/project/details' => [
-        'id' => 'project-fixture',
-        'name' => 'Проект',
-        'domain' => 'fixture',
-        'owner_id' => 'operator-owner',
-        'url' => 'https://example.invalid',
-        'createdAt' => ['timestamp' => 1],
-    ],
-    '/project/operators' => [
-        ['id' => 'operator-first', 'name' => 'Первый', 'last_name' => 'Оператор', 'roles' => ['operator']],
-        ['id' => 'operator-owner', 'name' => 'Второй', 'last_name' => 'Владелец', 'roles' => ['owner']],
-    ],
     '/echo' => [
         'method' => $_SERVER['REQUEST_METHOD'],
         'query' => $_GET,

@@ -32,6 +32,7 @@
         }
     },
     "require-dev": {
-        "rector/rector": "dev-main"
+        "rector/rector": "dev-main",
+        "symfony/yaml": "^7.4@stable"
     }
 }

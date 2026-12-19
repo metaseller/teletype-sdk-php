@@ -162,6 +162,15 @@ if ($owner) {
 php -d zend.assertions=1 -d assert.exception=1 tests/compatibility/runtime.php
 ```
 
+Чтобы сверить HTTP-методы, маршруты и типы содержимого запросов SDK с Public API, передайте путь к локальному файлу `public_api.yaml`. Его можно скачать из [документации Teletype App](https://teletype.app/help/api/). Для чтения YAML понадобится пакет `symfony/yaml` из `require-dev`.
+
+```sh
+composer install
+php -d zend.assertions=1 -d assert.exception=1 tests/compatibility/runtime.php public_api.yaml
+```
+
+Проверка покажет, какие операции пропущены в тестах, какие запросы SDK отсутствуют в документации и где расходится `Content-Type`. Вебхуки пропускаются. При push и pull request GitHub Actions запускает эту же проверку со спецификацией из опубликованной документации Teletype App.
+
 В SDK используются типизированные константы PHP 8.3, типизированные свойства и явные nullable-параметры. Для наследников: защищённые свойства приведены к camelCase без `_`, fluent-методы и фабрики возвращают `static`, магический `__set` возвращает `void`. Переопределения в пользовательских подклассах нужно согласовать с новыми сигнатурами.
 
 # Настройка проекта
@@ -211,7 +220,7 @@ $teletype_app->projectService->updatePublicApi($webhook_url, ['new message', 'cl
 
 # Остальные методы Public API
 
-Все вызовы ниже используют существующую фабрику `TeletypeServices`. Вебхуки — отдельная сущность и не входят в число 57 методов. При двух разрешённых глаголах доступны обе формы: deleteMessage/autoAssignOperator принимают request_type с POST по умолчанию или GET.
+Все вызовы ниже используют существующую фабрику `TeletypeServices`. Вебхуки — отдельная сущность и не входят в число 57 методов.
 
 | Сервис фабрики | Доступные методы |
 | --- | --- |
